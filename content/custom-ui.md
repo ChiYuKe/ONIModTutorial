@@ -99,7 +99,7 @@ namespace MyMod.UI
 }
 ```
 
-`IsValidForTarget()` 决定这个面板什么时候出现。这里一定要写得窄一点，只对自己的组件返回 true。
+`IsValidForTarget()` 决定面板什么时候出现。条件一定要写得窄一点，只对自己的组件返回 true。
 
 ## 注册 SideScreen
 

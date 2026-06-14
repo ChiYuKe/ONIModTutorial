@@ -2,7 +2,7 @@
 
 新增元素比新增物品更靠近游戏底层。它不仅要有 C# 代码，还要在 `elements/custom_elements.yaml` 里写物性数据。游戏先从 yaml 读取元素，再由代码给它补贴图、材质、动画和可生成的矿物实体。
 
-这一章参考 `NOIMods/NewElementRegistration`，做一个固体元素：`AuroraCrystal`。
+这一章用 `AuroraCrystal` 作为示例，做一个可掉落、可储存的固体元素。
 
 ## 文件结构
 
@@ -19,7 +19,7 @@ NewElementRegistration/
 └── STRINGS.cs
 ```
 
-`custom_elements.yaml` 是关键文件。没有它，`ElementLoader` 找不到你的元素，后面的 C# 都接不上。
+`custom_elements.yaml` 是关键文件。没有它，`ElementLoader` 找不到新元素，后面的 C# 都接不上。
 
 ## 定义元素 ID
 
@@ -140,7 +140,7 @@ namespace NewElementRegistration
 }
 ```
 
-如果你有自己的贴图，可以在这里读取 `assets/textures/AuroraCrystal.png`，再赋给 `material.mainTexture`。先复用花岗岩动画，能少踩很多显示问题。
+如果需要自定义贴图，可以读取 `assets/textures/AuroraCrystal.png`，再赋给 `material.mainTexture`。先复用花岗岩动画，能少踩很多显示问题。
 
 ## 本地化文本
 

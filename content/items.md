@@ -1,143 +1,45 @@
-# 编写第一个 物品
+# 新增物品
 
-本章将带你亲手编写一个物品或者说掉落物。
+物品是最适合入门的实体：它可以掉在地上、被拾取、被储存，也可以继续扩展成食物、材料、装备或带自定义逻辑的特殊道具。
 
----
+这一章用 `EntityTemplates.CreateLooseEntity()` 做一个普通掉落物，再补一个食物写法。
 
-## 一、准备工作
-
-在开始之前，你需要手动创建一个文件夹，用于存放你开发的 Mod 文件：
-* **路径**：`%USERPROFILE%\Documents\Klei\OxygenNotIncluded\mods\`
-* **操作**：在此目录下创建一个名为 **`Dev`** 的文件夹。
-
----
-
-## 二、创建项目
-
-1.  打开 **Visual Studio 2022**。
-2.  选择 **创建新项目** -> 搜索 **类库**（建议选择支持 **.NET Standard 2.1** 的类库模板）-> 点击下一步。
-3.  **项目名称**：输入 `MyFirstItem`。
-4.  **目标框架**：务必选择 **.NET Standard 2.1**。
-
----
-
-## 三、导入游戏核心库 (References)
-
-你需要把游戏的 `.dll` 文件“介绍”给 Visual Studio，它才能理解游戏代码。
-
-1.  在右侧 **解决方案资源管理器** 中，当然你的可能在左侧，右键点击 **引用 (References)** -> **添加引用**。
-2.  点击 **浏览**，进入游戏目录：
-    `...\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed\`
-3.  **选中并添加以下文件：** * `Assembly-CSharp.dll`
-    * `Assembly-CSharp-firstpass.dll`
-    * `0Harmony.dll`
-    * `UnityEngine.dll`
-    * `UnityEngine.CoreModule.dll`
-
----
-
-
-## 四、编写代码
-
-在我们的工程中，创建如下 `.cs` 文件结构：
+## 文件结构
 
 ```text
-
 MyFirstItem/
-├── Patch.cs              # Harmony补丁入口文件，用来在游戏加载时注册你的Mod逻辑
-├── MyFirstItemConfig.cs  # 物品的定义文件（ID、动画、属性等核心配置）
-├── STRINGS.cs            # 本地化文本（名称、描述、效果说明）
-└── MyFirstItem.cs        # 自定义组件逻辑（功能代码实现）
-
+├── MyFirstItemConfig.cs
+├── MyFirstItem.cs
+└── STRINGS.cs
 ```
 
----
+`Config` 负责把物品注册到游戏里，`MyFirstItem` 是可选组件。只做普通物品时，不写组件也可以。
 
-### MyFirstItemConfig.cs 的处理
+## 基础物品
 
-我们需要先继承 `IEntityConfig`。
-
-在 Oxygen Not Included 中：
-
-> `IEntityConfig` 是用来“定义一个实体”的接口。
-
-简单说：
-
-> 它告诉游戏：我要注册一个新的实体，请按这些规则创建它。
-
----
-
-### 基础结构
+新增物品继承 `IEntityConfig`：
 
 ```csharp
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace ONIModTutorialCode
+namespace MyFirstItem
 {
     public class MyFirstItemConfig : IEntityConfig
     {
-        public GameObject CreatePrefab()
-        {
-
-        }
-
-        public void OnPrefabInit(GameObject inst)
-        {
-            // 预制体初始化时调用
-        }
-
-        public void OnSpawn(GameObject inst)
-        {
-            // 实例生成时调用（生成到地图上才会触发）
-        }
-
-        public string[] GetDlcIds()
-        {
-            return null; // 所有 DLC 可用
-        }
-    }
-}
-```
-
----
-
-### 实现 CreatePrefab()
-
-在 `CreatePrefab()` 中，我们使用 `EntityTemplates.CreateLooseEntity()` 来注册它。
-
-这里的动画资源我们使用仙水掌的 `cactus_kanim` 中的 `idle_empty` 状态。
-
-常规掉落物通常使用 `"object"`。
-
-（这里为什么是 `idle_empty` 而不是 `object`，我们会在后面说明。）
-
----
-
-### 完整代码（可直接复制）
-
-```csharp
-using System.Collections.Generic;
-using UnityEngine;
-
-namespace ONIModTutorialCode
-{
-    public class MyFirstItemConfig : IEntityConfig
-    {
-        // 物品ID
-        public const string ID = "MYFIRSTITEM";
+        public const string ID = "MyFirstItem";
 
         public GameObject CreatePrefab()
         {
-            GameObject gameObject = EntityTemplates.CreateLooseEntity(
+            GameObject go = EntityTemplates.CreateLooseEntity(
                 ID,
-                STRINGS.ITEMS.MYFIRSTITEM.NAME,
-                STRINGS.ITEMS.MYFIRSTITEM.DESC,
+                STRINGS.ITEMS.INDUSTRIAL_PRODUCTS.MYFIRSTITEM.NAME,
+                STRINGS.ITEMS.INDUSTRIAL_PRODUCTS.MYFIRSTITEM.DESC,
                 5f,
                 true,
-                Assets.GetAnim("cactus_kanim"),
-                "idle_empty",
-                Grid.SceneLayer.SolidConduits,
+                Assets.GetAnim("my_first_item_kanim"),
+                "object",
+                Grid.SceneLayer.Front,
                 EntityTemplates.CollisionShape.RECTANGLE,
                 0.6f,
                 0.6f,
@@ -147,27 +49,123 @@ namespace ONIModTutorialCode
                 new List<Tag> { GameTags.IndustrialIngredient }
             );
 
-            return gameObject;
+            go.AddOrGet<KSelectable>();
+            go.AddOrGet<MyFirstItem>();
+
+            return go;
         }
 
-        public void OnPrefabInit(GameObject inst)
-        {
-            // 预制体初始化时调用
-        }
+        public void OnPrefabInit(GameObject inst) { }
+        public void OnSpawn(GameObject inst) { }
+        public string[] GetDlcIds() => null;
+    }
+}
+```
 
-        public void OnSpawn(GameObject inst)
-        {
-            // 实例生成时调用
-        }
+`CreateLooseEntity()` 里几个参数最容易写错：
 
-        public string[] GetDlcIds()
+- `ID`：全局唯一，后面找预制体、配方、储存过滤都会用它。
+- `mass`：物品质量，单位是千克。
+- `Assets.GetAnim()`：动画文件名，要带 `_kanim`。
+- `"object"`：动画状态名。掉落物通常用这个。
+- `SimHashes.Creature`：实体的默认元素。很多非材料类掉落物都会先用它。
+- `GameTags.IndustrialIngredient`：决定它能被哪些储存、配方或建筑识别。
+
+## 自定义组件
+
+如果物品需要自己的逻辑，可以写一个 `KMonoBehaviour`：
+
+```csharp
+using UnityEngine;
+
+namespace MyFirstItem
+{
+    public class MyFirstItem : KMonoBehaviour
+    {
+        protected override void OnSpawn()
         {
-            return null;
+            base.OnSpawn();
+            Debug.Log("[MyFirstItem] spawned");
         }
     }
 }
 ```
----
 
->  **To Be Continued...** >
-> 先写一点，有点累了，睡一觉
+然后在配置里 `go.AddOrGet<MyFirstItem>()`。组件只负责行为，名称、质量、动画这些仍然放在 `Config` 里。
+
+## 食物物品
+
+食物也是掉落物，只是额外接入 `EdiblesManager`：
+
+```csharp
+public GameObject CreatePrefab()
+{
+    GameObject go = EntityTemplates.CreateLooseEntity(
+        ID,
+        STRINGS.ITEMS.FOOD.MYFIRSTFOOD.NAME,
+        STRINGS.ITEMS.FOOD.MYFIRSTFOOD.DESC,
+        1f,
+        false,
+        Assets.GetAnim("my_first_food_kanim"),
+        "object",
+        Grid.SceneLayer.Front,
+        EntityTemplates.CollisionShape.RECTANGLE,
+        0.8f,
+        0.5f,
+        true,
+        0,
+        SimHashes.Creature
+    );
+
+    EdiblesManager.FoodInfo foodInfo = new EdiblesManager.FoodInfo(
+        ID,
+        1000f * 1000f,
+        1,
+        255.15f,
+        277.15f,
+        4800f,
+        true
+    );
+
+    return EntityTemplates.ExtendEntityToFood(go, foodInfo);
+}
+```
+
+`1000f * 1000f` 是 1000 千卡。后面的 `1` 是品质，温度还是开尔文。
+
+## 本地化文本
+
+普通材料类物品可以放在 `ITEMS.INDUSTRIAL_PRODUCTS`：
+
+```csharp
+namespace MyFirstItem
+{
+    public static class STRINGS
+    {
+        public static class ITEMS
+        {
+            public static class INDUSTRIAL_PRODUCTS
+            {
+                public static class MYFIRSTITEM
+                {
+                    public static LocString NAME = "我的第一个物品";
+                    public static LocString DESC = "一个用于测试实体注册的掉落物。";
+                    public static LocString EFFECT = "可以被选择、拾取和储存。";
+                }
+            }
+        }
+    }
+}
+```
+
+食物建议放到 `ITEMS.FOOD`，这样后面维护起来更清楚。
+
+## 生成测试
+
+进入开发模式后，可以用调试菜单生成物品。如果你在代码里找不到它，先检查三件事：
+
+- `IEntityConfig` 类是不是 `public`。
+- `ID` 有没有和别的实体重复。
+- 动画文件名和动画状态名是不是存在。
+
+确认能生成以后，再接配方、建筑产出或植物收获。物品本体越干净，后面越好排错。

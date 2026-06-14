@@ -29,7 +29,7 @@ namespace MyEffects
 }
 ```
 
-`NOIMods/RunningOutOfTime` 里就是集中写一个 `ModEffects.RegisterAll()`，后面维护会清楚很多。
+建议集中写一个 `ModEffects.RegisterAll()`，后面维护会清楚很多。
 
 ## 创建一个效果
 

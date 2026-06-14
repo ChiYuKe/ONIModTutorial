@@ -61,7 +61,13 @@ export default defineConfig({
             { text: '新增植物', link: '/content/plants' },
             { text: '新增物品', link: '/content/items' },
             { text: '新增生物', link: '/content/creatures' },
-            { text: '新增元素', link: '/content/elements' }
+            { text: '新增元素', link: '/content/elements' },
+            { text: '状态机', link: '/content/state-machines' },
+            { text: '元素深度教程', link: '/content/elements-advanced' },
+            { text: '动画资源制作', link: '/content/animation-assets' },
+            { text: '自定义效果、特质与属性', link: '/content/effects-traits-attributes' },
+            { text: '自定义 UI', link: '/content/custom-ui' },
+            { text: '植物深度教程', link: '/content/plants-advanced' }
           ]
         },
         {
@@ -95,7 +101,13 @@ export default defineConfig({
             { text: '新增植物', link: '/content/plants' },
             { text: '新增物品', link: '/content/items' },
             { text: '新增生物', link: '/content/creatures' },
-            { text: '新增元素', link: '/content/elements' }
+            { text: '新增元素', link: '/content/elements' },
+            { text: '状态机', link: '/content/state-machines' },
+            { text: '元素深度教程', link: '/content/elements-advanced' },
+            { text: '动画资源制作', link: '/content/animation-assets' },
+            { text: '自定义效果、特质与属性', link: '/content/effects-traits-attributes' },
+            { text: '自定义 UI', link: '/content/custom-ui' },
+            { text: '植物深度教程', link: '/content/plants-advanced' }
           ]
         }
       ]
