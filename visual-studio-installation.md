@@ -18,10 +18,10 @@ sidebar: false
   transition: transform 0.2s;
   z-index: 100;
 " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-  <span style="font-size: 1.2em;">返回</span> 
+  <span style="font-size: 1.2em;">返回</span>
 </a>
 
-# 🛠️ Visual Studio 安装细节
+# Visual Studio 安装细节
 
 在安装过程中，正确的勾选决定了你是否能顺利编译 Mod。请参考以下图解进行配置：
 
@@ -43,8 +43,7 @@ sidebar: false
   <img src="/images/VSInstallation-details/VSInstall_.png" alt="选择组件" width="600" />
 </div>
 
-**必须确保以下项已勾选：**
-* **.NET 桌面开发相关组件**：用于编写针对《缺氧》的代码。
+**必须确保以下项已勾选：** * **.NET 桌面开发相关组件**：用于编写针对《缺氧》的代码。
 * **.NET Standard 2.1 相关开发支持**：提供项目模板和程序集引用支持。
 
 ---

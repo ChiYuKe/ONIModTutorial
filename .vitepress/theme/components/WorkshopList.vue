@@ -3,145 +3,135 @@ import { ref, onMounted } from 'vue'
 
 const mods = ref([])
 const loading = ref(true)
+const errorMessage = ref('')
 
-const STATS_CACHE_TTL = 60 * 60 * 1000 // 60 分钟
+const APP_ID = 457140
+const PAGE_SIZE = 12
+const DEFAULT_WORKSHOP_API_BASE = 'https://steam-workshop-worker.liukele015.workers.dev'
+const WORKSHOP_API_BASE = (
+  import.meta.env.VITE_WORKSHOP_API_BASE || DEFAULT_WORKSHOP_API_BASE
+).replace(/\/$/, '')
+const STEAM_WORKSHOP_HOME = `https://steamcommunity.com/app/${APP_ID}/workshop/`
 
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms))
+function normalizeSteamImage(url) {
+  if (!url) return 'https://placehold.co/400x240/1b1f29/d9dee7?text=Steam+Workshop'
+  const absoluteUrl = url.startsWith('//') ? `https:${url}` : url
+  if (absoluteUrl.includes('steamusercontent.com') || absoluteUrl.includes('steamstatic.com')) {
+    return absoluteUrl
+  }
+  return `https://images.weserv.nl/?url=${encodeURIComponent(absoluteUrl)}`
 }
 
-function getCachedStats(id) {
-  const raw = localStorage.getItem('workshop_stats_' + id)
-  if (!raw) return null
-
-  const { time, data } = JSON.parse(raw)
-  if (Date.now() - time > STATS_CACHE_TTL) return null
-
-  return data
+function formatCount(value) {
+  if (value === undefined || value === null || value === '') return null
+  const number = Number(value)
+  if (!Number.isFinite(number)) return String(value)
+  return number.toLocaleString('zh-CN')
 }
 
-function setCachedStats(id, data) {
-  localStorage.setItem(
-    'workshop_stats_' + id,
-    JSON.stringify({
-      time: Date.now(),
-      data
-    })
-  )
+function formatAuthor(author) {
+  const steamId = author?.match(/\d{12,}/)?.[0]
+  if (!author || steamId) return 'Steam 创意工坊'
+  return author
 }
 
-async function fetchWorkshopStats(detailUrl) {
+async function fetchWithTimeout(url, options = {}, timeout = 12000) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeout)
+
   try {
-    const match = detailUrl.match(/id=(\d+)/)
-    if (!match) return null
+    return await fetch(url, {
+      ...options,
+      signal: controller.signal
+    })
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
-    const cleanUrl = `https://steamcommunity.com/sharedfiles/filedetails/?id=${match[1]}`
+function pickStat(stats, ...keys) {
+  for (const key of keys) {
+    const value = stats?.[key]
+    if (value !== undefined && value !== null) return value
+  }
+  return null
+}
 
-    const cached = getCachedStats(match[1])
-    if (cached) return cached
+function mapWorkshopFile(file) {
+  const id = file.id || file.publishedfileid
+  const stats = file.stats || {}
 
-    const workerUrl =
-      `https://aged-dream-7a55.liukele015.workers.dev/?url=${encodeURIComponent(cleanUrl)}`
-
-    const res = await fetch(workerUrl)
-    if (!res.ok) {
-      console.warn('Worker 返回失败:', res.status, res.statusText)
-      return null
+  return {
+    title: file.title || '未知模组',
+    link: file.url || `https://steamcommunity.com/sharedfiles/filedetails/?id=${id}`,
+    author: formatAuthor(file.author || (file.creator ? `Steam ID ${file.creator}` : 'Steam 用户')),
+    thumbnail: normalizeSteamImage(
+      file.preview ||
+      file.preview_url ||
+      file.preview_url_fullsize ||
+      file.previews?.[0]?.url ||
+      file.previews?.[0]?.preview_url ||
+      file.previews?.[0]?.filename
+    ),
+    stats: {
+      visitors: formatCount(pickStat(stats, 'views', 'visitors') ?? file.views),
+      subscribers: formatCount(pickStat(stats, 'subscriptions', 'subscribers') ?? file.subscriptions),
+      favorites: formatCount(pickStat(stats, 'favorites', 'favorited') ?? file.favorited)
     }
+  }
+}
+
+async function queryWorkshopFiles() {
+  if (WORKSHOP_API_BASE) {
+    const params = new URLSearchParams({
+      appid: String(APP_ID),
+      page: '1',
+      limit: String(PAGE_SIZE),
+      sort: 'trend',
+      refresh: '1',
+      t: String(Math.floor(Date.now() / (5 * 60 * 1000)))
+    })
+
+    const res = await fetchWithTimeout(`${WORKSHOP_API_BASE}/workshop?${params}`)
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
 
     const data = await res.json()
-    if (!data || !data.stats) {
-      console.warn('Worker 返回数据不正确:', data)
-      return null
-    }
-
-    setCachedStats(match[1], data.stats)
-    return data.stats
-
-  } catch (err) {
-    console.warn('统计获取失败:', detailUrl, err)
-    return null
+    return (data.items || []).map(mapWorkshopFile).filter(mod => mod.link && mod.link !== '#')
   }
-}
 
-async function loadStats(mod) {
-  if (!mod.link || mod.link === '#') return
-  if (mod.stats || mod.statsLoading) return
-
-  mod.statsLoading = true
-  mod.stats = await fetchWorkshopStats(mod.link)
-  mod.statsLoading = false
-}
-
-async function loadStatsSequentially(list) {
-  for (const mod of list) {
-    await loadStats(mod)
-    await sleep(150)
+  const input = {
+    appid: APP_ID,
+    page: 1,
+    numperpage: PAGE_SIZE,
+    query_type: 3,
+    return_metadata: true,
+    return_vote_data: true,
+    return_previews: true
   }
+
+  const params = new URLSearchParams({
+    input_json: JSON.stringify(input)
+  })
+
+  const url = `https://api.steampowered.com/IPublishedFileService/QueryFiles/v1/?${params}`
+  const res = await fetchWithTimeout(url)
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+
+  const data = await res.json()
+  const files = data?.response?.publishedfiledetails || []
+  return files.map(mapWorkshopFile).filter(mod => mod.link && mod.link !== '#')
 }
 
 onMounted(async () => {
   try {
-    const steamUrl =
-      'https://steamcommunity.com/workshop/browse/' +
-      '?appid=457140' +
-      '&browssemethod=trend' +
-      '&section=readytouseitems' +
-      '&actualsort=trend' +
-      '&p=1' +
-      '&numperpage=6'
-
-    // 这里使用 Cloudflare做为代理，避免 CORS 问题
-    const proxyUrl =
-      `https://aged-dream-7a55.liukele015.workers.dev/?mode=workshop&url=${encodeURIComponent(steamUrl)}`
-
-    const res = await fetch(proxyUrl)
-    const html = await res.text()
-
-    const doc = new DOMParser().parseFromString(html, 'text/html')
-    const items = doc.querySelectorAll('.workshopItem')
-
-    mods.value = Array.from(items).map(item => {
-      const titleEl = item.querySelector('.workshopItemTitle')
-      const linkEl = item.querySelector('a')
-      const authorEl = item.querySelector('.workshopItemAuthorName a')
-
-      const imgDiv = item.querySelector('.workshopItemImg')
-      const bg = imgDiv?.style?.backgroundImage || ''
-      const bgUrl = bg.match(/url\(["']?(.*?)["']?\)/)?.[1] || null
-
-      const imgPreview = item.querySelector('img.preview_image')
-      const previewUrl = imgPreview?.src || null
-
-      const imgAny = item.querySelector('img')
-      const anyUrl = imgAny?.src || null
-
-      let thumbnail =
-        bgUrl || previewUrl || anyUrl ||
-        'https://via.placeholder.com/200x120?text=No+Image'
-
-      if (thumbnail.startsWith('//')) {
-        thumbnail = 'https:' + thumbnail
-      }
-
-      thumbnail = `https://images.weserv.nl/?url=${encodeURIComponent(thumbnail)}`
-
-      return {
-        title: titleEl?.innerText.trim() ?? '未知模组',
-        link: linkEl?.href ?? '#',
-        author: authorEl?.innerText.trim() ?? '匿名作者',
-        thumbnail,
-
-        stats: null,
-        statsLoading: false
-      }
-    })
-
-    loading.value = false
-    loadStatsSequentially(mods.value)
-
+    mods.value = await queryWorkshopFiles()
+    if (!mods.value.length) {
+      errorMessage.value = 'Steam 暂时没有返回创意工坊条目。'
+    }
   } catch (err) {
-    console.error('抓取 Workshop 失败:', err)
+    console.error('获取 Steam 创意工坊失败:', err)
+    errorMessage.value = '创意工坊数据暂时获取失败，可以先直接打开 Steam 页面查看。'
+  } finally {
     loading.value = false
   }
 })
@@ -149,8 +139,15 @@ onMounted(async () => {
 
 <template>
   <div class="workshop-container">
-    <div v-if="loading" class="loading-box">
+    <div v-if="loading" class="state-box">
       正在连接 Steam 创意工坊...
+    </div>
+
+    <div v-else-if="errorMessage" class="state-box">
+      <p>{{ errorMessage }}</p>
+      <a :href="STEAM_WORKSHOP_HOME" target="_blank" rel="noreferrer">
+        打开 Steam 创意工坊
+      </a>
     </div>
 
     <div v-else class="mod-grid">
@@ -159,33 +156,26 @@ onMounted(async () => {
         :key="mod.link"
         :href="mod.link"
         target="_blank"
+        rel="noreferrer"
         class="mod-card"
       >
         <div class="mod-img">
-          <img :src="mod.thumbnail" loading="lazy" />
+          <img :src="mod.thumbnail" :alt="mod.title" loading="lazy" />
         </div>
 
         <div class="mod-card__body">
           <div class="mod-card__title">{{ mod.title }}</div>
-          <div class="mod-card__meta">By {{ mod.author }}</div>
+          <div class="mod-card__meta">{{ mod.author }}</div>
 
           <div class="mod-card__stats">
-            <template v-if="mod.stats">
-              <span>访客 {{ mod.stats.visitors }}</span>
-              <span>订阅 {{ mod.stats.subscribers }}</span>
-              <span>收藏 {{ mod.stats.favorites }}</span>
-            </template>
-
-            <template v-else-if="mod.statsLoading">
-              <span>统计加载中…</span>
-            </template>
-
-            <template v-else>
-              <span>—</span>
-            </template>
+            <span v-if="mod.stats.visitors">浏览 {{ mod.stats.visitors }}</span>
+            <span v-if="mod.stats.subscribers">订阅 {{ mod.stats.subscribers }}</span>
+            <span v-if="mod.stats.favorites">收藏 {{ mod.stats.favorites }}</span>
+            <span v-if="!mod.stats.visitors && !mod.stats.subscribers && !mod.stats.favorites">
+              Steam 创意工坊
+            </span>
           </div>
         </div>
-
       </a>
     </div>
   </div>
@@ -194,20 +184,32 @@ onMounted(async () => {
 <style scoped>
 .workshop-container {
   margin: 1.5rem 0;
+  max-width: 920px;
 }
 
-.loading-box {
+.state-box {
   text-align: center;
   padding: 2rem;
   color: var(--vp-c-text-2);
   background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
   border-radius: 8px;
+}
+
+.state-box p {
+  margin: 0 0 0.75rem;
+}
+
+.state-box a {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .mod-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
 }
 
 @media (max-width: 900px) {
@@ -228,19 +230,21 @@ onMounted(async () => {
   border-radius: 8px;
   overflow: hidden;
   text-decoration: none !important;
-  transition: all 0.25s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  min-width: 0;
 }
 
 .mod-card:hover {
   border-color: var(--vp-c-brand);
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   background: var(--vp-c-bg-mute);
 }
 
 .mod-img {
   width: 100%;
-  height: 125px;
+  aspect-ratio: 16 / 9;
   background: #000;
+  border-bottom: 1px solid var(--vp-c-divider);
 }
 
 .mod-img img {
@@ -250,15 +254,15 @@ onMounted(async () => {
 }
 
 .mod-card__body {
-  padding: 12px;
+  padding: 14px 16px 16px;
 }
 
 .mod-card__title {
   color: var(--vp-c-text-1);
-  font-weight: 600;
-  font-size: 0.95rem;
-  line-height: 1.3;
-  height: 2.6em;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.35;
+  min-height: 2.7em;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -267,24 +271,33 @@ onMounted(async () => {
 
 .mod-card__meta {
   color: var(--vp-c-text-2);
-  font-size: 0.8rem;
-  margin-top: 8px;
+  font-size: 0.82rem;
+  margin-top: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mod-card__stats {
-  margin-top: 10px;
-  display: flex;
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  flex-wrap: wrap;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--vp-c-text-2);
 }
 
 .mod-card__stats span {
-  padding: 4px 8px;
-  border-radius: 999px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 28px;
+  padding: 5px 8px;
+  border-radius: 6px;
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
 </style>

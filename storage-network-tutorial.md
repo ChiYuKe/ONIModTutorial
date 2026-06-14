@@ -14,12 +14,12 @@
 读完这一章，你应该能掌握一种中型 Mod 的写法：先做最小闭环，再把功能挂到原版系统上。
 
 ::: tip 适合阅读前提
-建议先读完 [第一个Mod](./first-mod-tutorial.md)、[Mod 结构](./mod-structure.md) 和 [Harmony 参考](./harmony-reference.md)。这一章默认你已经知道如何创建类库项目、引用游戏 DLL、编译并放入 `mods/Dev`。
+建议先读完 [第一个 Mod](./first-mod-tutorial.md)、[Mod 结构](./mod-structure.md) 和 [Harmony 参考](./harmony-reference.md)。这一章默认你已经知道如何创建类库项目、引用游戏 DLL、编译并放入 `mods/Dev`。
 :::
 
 ---
 
-## 一 . 先看最终效果
+## 一、先看最终效果
 
 `StorageNetwork` 想解决的是一个很常见的痛点：基地里储物箱越来越多，材料分散在各处，生产建筑缺料时还要复制人来回跑。
 
@@ -50,7 +50,7 @@ flowchart LR
 
 ---
 
-## 二 . 推荐项目结构
+## 二、推荐项目结构
 
 这个案例可以按职责分目录：
 
@@ -90,7 +90,7 @@ StorageNetwork/
 
 ---
 
-## 三 . 第一步：模组入口只做初始化
+## 三、第一步：模组入口只做初始化
 
 先写入口：
 
@@ -131,7 +131,7 @@ namespace StorageNetwork
 
 ---
 
-## 四 . 第二步：做一个天然入网的储物箱
+## 四、第二步：做一个天然入网的储物箱
 
 最小闭环从一个新建筑开始。因为新建筑完全由我们控制，最容易验证。
 
@@ -276,7 +276,7 @@ namespace StorageNetwork.Patches
 
 ---
 
-## 五 . 第三步：让原版建筑可以加入网络
+## 五、第三步：让原版建筑可以加入网络
 
 接下来要处理原版建筑。玩家选择一个储物箱时，用户菜单里出现“加入储存网络”按钮；点一下，状态保存到存档。
 
@@ -412,7 +412,7 @@ namespace StorageNetwork.Patches
 
 ---
 
-## 六 . 第四步：建立网络成员判断
+## 六、第四步：建立网络成员判断
 
 现在有两类网络成员：
 
@@ -470,7 +470,7 @@ namespace StorageNetwork.Core
 
 ---
 
-## 七 . 第五步：做场景注册表和快照
+## 七、第五步：做场景注册表和快照
 
 你可能会想：打开面板时直接 `Object.FindObjectsByType<Storage>()` 不就行了吗？
 
@@ -631,7 +631,7 @@ namespace StorageNetwork.Core
 
 ---
 
-## 八 . 第六步：做一个最简管理入口
+## 八、第六步：做一个最简管理入口
 
 最终版 `StorageNetworkPanel` 是一套完整 UI。教学阶段可以先做一个简化版：点管理菜单按钮，打开面板或先打印日志。
 
@@ -701,7 +701,7 @@ int count = snapshot.Storages.Count;
 
 ---
 
-## 九 . 第七步：做物品转运服务
+## 九、第七步：做物品转运服务
 
 现在进入真正的物流部分。
 
@@ -761,7 +761,7 @@ private static bool IsUsableOutputTarget(
 
 ---
 
-## 十 . 第八步：生产建筑自动取料
+## 十、第八步：生产建筑自动取料
 
 生产建筑接入网络后，最有价值的功能是自动补料。
 
@@ -836,7 +836,7 @@ public sealed class StorageNetworkMaterialRequester : KMonoBehaviour, ISim1000ms
 
 ---
 
-## 十一 . 第九步：生产完成后产物入网
+## 十一、第九步：生产完成后产物入网
 
 自动取料解决的是输入，产物入网解决的是输出。
 
@@ -886,7 +886,7 @@ foreach (GameObject output in producedOutputs)
 
 ---
 
-## 十二 . 第十步：间歇泉接入网络
+## 十二、第十步：间歇泉接入网络
 
 间歇泉比储物箱特殊。它没有普通 `Storage`，产物来自 `ElementEmitter`。
 
@@ -938,7 +938,7 @@ public bool IsAnalyzedGeyser()
 
 ---
 
-## 十三 . 存档引用：保存 ID，不保存对象
+## 十三、存档引用：保存 ID，不保存对象
 
 生产建筑支持“指定来源箱子”“指定产物目标箱子”。这类设置不要直接保存 `Storage` 对象。
 
@@ -976,7 +976,7 @@ public Storage ResolveSourceStorage()
 
 ---
 
-## 十四 . 推荐实现顺序
+## 十四、推荐实现顺序
 
 如果你想照着做一个自己的版本，推荐按这个顺序推进：
 
@@ -998,7 +998,7 @@ public Storage ResolveSourceStorage()
 
 ---
 
-## 十五 . 常见问题
+## 十五、常见问题
 
 ### 按钮不显示
 
@@ -1034,7 +1034,7 @@ StorageSceneRegistry.Invalidate();
 
 ---
 
-## 十六 . 这个案例真正想教什么
+## 十六、这个案例真正想教什么
 
 `StorageNetwork` 的代码量不小，但它背后的方法很朴素：
 

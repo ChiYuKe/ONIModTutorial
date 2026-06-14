@@ -14,7 +14,7 @@ sidebar: false
   align-items: center;
   gap: 8px;
   padding: 10px 15px;
-  background-color: var(--vp-c-brand); 
+  background-color: var(--vp-c-brand);
   color: white !important;
   border-radius: 20px;
   text-decoration: none !important;
@@ -32,12 +32,9 @@ sidebar: false
 </style>
 
 
-# 🧩 Harmony 补丁整理
+# Harmony 补丁整理
 
-> **本篇是 Harmony 在《缺氧（ONI）》Mod 开发中的实战速查表**  
-> 👉 目标：**快速了解以及什么时候该用哪一种 Patch**
-
----
+> **本篇是 Harmony 在《缺氧（ONI）》Mod 开发中的实战速查表** > 👉 目标：**快速了解以及什么时候该用哪一种 Patch** ---
 
 ## 📖 阅读指引
 
@@ -47,7 +44,7 @@ sidebar: false
 
 ---
 
-## 🧠 一、Harmony 是什么？
+## 一、Harmony 是什么？
 
 Harmony 是一个 **运行时方法注入库**，用于在**不修改源代码**的情况下：
 
@@ -58,7 +55,7 @@ Harmony 是一个 **运行时方法注入库**，用于在**不修改源代码**
 
 ---
 
-## 🧩 二、Patch 类型总览
+## 二、Patch 类型总览
 
 | Patch 类型 | 执行时机 | 常见用途 |
 |----------|----------|----------|
@@ -68,7 +65,7 @@ Harmony 是一个 **运行时方法注入库**，用于在**不修改源代码**
 | Finalizer | 所有逻辑后 | 捕获异常 / 兜底 |
 ---
 
-## ⚙️ 三、Harmony 初始化
+## ⚙ 三、Harmony 初始化
 
 > 在 ONI 中，继承 UserMod2 后，游戏会自动帮你执行 harmony.PatchAll()。你不需要再手动调用它，除非你有特殊的动态补丁需求。
 
@@ -126,12 +123,11 @@ public static class Log_Patch
 | 彻底拦截 | `return false` | 断后路。 原代码被直接掐断，后面的逻辑（动画、音效、状态改变）全都不再执行 |
 
 
-**案例对比：**
-我们依然是在`[HarmonyPatch(typeof(Operational), nameof(Operational.SetActive))]`上打补丁。
+**案例对比：** 我们依然是在`[HarmonyPatch(typeof(Operational), nameof(Operational.SetActive))]`上打补丁。
 ```csharp
 
 // 情况 A：篡改参数（原逻辑继续跑，但用你的数）
-public static void Prefix(ref bool value) 
+public static void Prefix(ref bool value)
 {
     value = true; // 哪怕玩家点了关闭，建筑也会因为参数被改而保持开启
 }
@@ -198,8 +194,7 @@ public static class Overheatable_OverheatTemperature_Patch
 <h3 id="postfix-Overloading">5.3 处理重载</h3>
 在 ONI 源码中，经常会出现多个方法名相同但参数不同的方法。如果不指定参数类型，Harmony 会报错。
 
-**案例：拦截 `ModUtil.AddBuildingToPlanScreen`**
-这个方法在游戏源码中有多个重载版本，我们对比来看：
+**案例：拦截 `ModUtil.AddBuildingToPlanScreen`** 这个方法在游戏源码中有多个重载版本，我们对比来看：
 
 ```csharp
 public static class ModUtil
@@ -226,7 +221,7 @@ public static class ModUtil
 
 ---
 
-### 🛠️ 总结：Prefix 与 Postfix 怎么选？
+### 总结：Prefix 与 Postfix 怎么选？
 - 选 Prefix 的唯一理由：你需要在事情发生之前拦住它（比如阻止一个动作，或者在原逻辑使用参数前改掉参数）。
 
 - 其他情况全选 Postfix：只要不需要拦截原逻辑，就往原逻辑后面接代码。这是保持 Mod 稳定、不坏档的金法则。
@@ -255,14 +250,14 @@ public static class Storage_Monitor_Patch
     public static void Postfix(int __state)
     {
         int cost = Time.frameCount - __state;
-        if (cost > 0) 
+        if (cost > 0)
         {
             Debug.Log($"这次存货居然花了 {cost} 帧的时间！");
         }
     }
 }
 ```
-### 💡 为什么用它？
+### 为什么用它？
 
 * **性能追踪：** 记录方法运行前后的时间差。
 * **逻辑判定：** 记录执行前的数值（比如生命值），执行后发现数值没变，就触发补救逻辑。
@@ -301,7 +296,7 @@ using System.Reflection;
 public static class Storage_Hard_Patch
 {
     // 1. 先定义后门（只找一次，性能更优）
-    private static readonly FieldInfo CapacityField = 
+    private static readonly FieldInfo CapacityField =
         AccessTools.Field(typeof(Storage), "capacityKg");
 
     [HarmonyPatch(typeof(Storage), "OnSpawn")]
@@ -316,23 +311,22 @@ public static class Storage_Hard_Patch
 }
 ```
 
-### 💡 怎么选？
+### 怎么选？
 
 * **三下划线 (`___`)**：**日常主力。** 只要能跑通，就优先用它，代码短且不容易写错。
-* **AccessTools**：**重型工具。** 
-  - 专门对付 `static private`（静态私有）变量。
+* **AccessTools**：**重型工具。** - 专门对付 `static private`（静态私有）变量。
   - 适合在补丁函数体外面拿取数据。
   - 如果你需要极致的性能优化，提前定义一个 `static readonly FieldInfo` 会比三下划线快那么一点点。
 ---
 
-## 🧬 Transpiler（改底层指令）
+## Transpiler（改底层指令）
 这是 Harmony 中最硬核的补丁。
 - 它不是在方法前后插话，而是直接冲进原代码内部，把某几行代码“抠掉”或者“掉包”。
 
 ### 8.1 它的作用
 如果你发现 `Prefix` 和 `Postfix` 都没法改掉某个逻辑，通常是因为那个逻辑是硬编码在方法中间的。
 
-* **改常量：**  比如代码里写死了一个 `if (speed > 10f)`，你想把 `10f` 改成 `100f`。
+* **改常量：** 比如代码里写死了一个 `if (speed > 10f)`，你想把 `10f` 改成 `100f`。
 * **删代码：** 比如你想把原版中某一行烦人的检测逻辑彻底抹除。
 * **加指令：** 在方法的第 50 行和第 51 行中间塞进你自己的逻辑。
 
@@ -358,7 +352,7 @@ public static class WorldDamage_OnDigComplete_Patch
     }
 }
 ```
-### ⚠️ 为什么说要慎用？
+### 为什么说要慎用？
 * **报错难找：** 普通的补丁写错，通常只是功能失效；`Transpiler` 写错，可能会导致游戏直接闪退或整个类崩掉。
 * **极易冲突：** 如果有两个 Mod 同时对同一个方法的同一行代码动了“手术”，游戏大概率会当场报废。
 * **门槛高：** 你需要看懂 IL（中间语言） 指令（类似于 `ldarg.0`  `call`  `stfld` 等），就像在看天书。
@@ -383,7 +377,7 @@ public static class SomeMethod_Finalizer
 
 ---
 
-## ⚠️ 十、ONI Mod 常见翻车点
+## 十、ONI Mod 常见翻车点
 
 - Patch 方法忘记 `static`
 - 参数签名与原方法不一致

@@ -6,9 +6,7 @@ This page demonstrates some of the built-in markdown extensions provided by Vite
 
 VitePress provides Syntax Highlighting powered by [Shiki](https://github.com/shikijs/shiki), with additional features like line-highlighting:
 
-**Input**
-
-````md
+**Input** ````md
 ```js{4}
 export default {
   data () {
@@ -20,9 +18,7 @@ export default {
 ```
 ````
 
-**Output**
-
-```js{4}
+**Output** ```js{4}
 export default {
   data () {
     return {
@@ -34,9 +30,7 @@ export default {
 
 ## Custom Containers
 
-**Input**
-
-```md
+**Input** ```md
 ::: info
 This is an info box.
 :::
@@ -58,9 +52,7 @@ This is a details block.
 :::
 ```
 
-**Output**
-
-::: info
+**Output** ::: info
 This is an info box.
 :::
 

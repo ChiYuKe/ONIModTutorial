@@ -1,10 +1,10 @@
-# 🚀 编写第一个 物品
+# 编写第一个 物品
 
 本章将带你亲手编写一个物品或者说掉落物。
 
 ---
 
-## 一 . 准备工作
+## 一、准备工作
 
 在开始之前，你需要手动创建一个文件夹，用于存放你开发的 Mod 文件：
 * **路径**：`%USERPROFILE%\Documents\Klei\OxygenNotIncluded\mods\`
@@ -12,7 +12,7 @@
 
 ---
 
-## 二 . 创建项目
+## 二、创建项目
 
 1.  打开 **Visual Studio 2022**。
 2.  选择 **创建新项目** -> 搜索 **类库**（建议选择支持 **.NET Standard 2.1** 的类库模板）-> 点击下一步。
@@ -21,28 +21,27 @@
 
 ---
 
-## 三 . 导入游戏核心库 (References)
+## 三、导入游戏核心库 (References)
 
 你需要把游戏的 `.dll` 文件“介绍”给 Visual Studio，它才能理解游戏代码。
 
 1.  在右侧 **解决方案资源管理器** 中，当然你的可能在左侧，右键点击 **引用 (References)** -> **添加引用**。
-2.  点击 **浏览**，进入游戏目录：  
+2.  点击 **浏览**，进入游戏目录：
     `...\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed\`
-3.  **选中并添加以下文件：**
-    * `Assembly-CSharp.dll` 
-    * `Assembly-CSharp-firstpass.dll` 
-    * `0Harmony.dll` 
+3.  **选中并添加以下文件：** * `Assembly-CSharp.dll`
+    * `Assembly-CSharp-firstpass.dll`
+    * `0Harmony.dll`
     * `UnityEngine.dll`
     * `UnityEngine.CoreModule.dll`
 
 ---
 
 
-## 四 . 编写代码
+## 四、编写代码
 
 在我们的工程中，创建如下 `.cs` 文件结构：
 
-``` 文件结构
+```text
 
 MyFirstItem/
 ├── Patch.cs              # Harmony补丁入口文件，用来在游戏加载时注册你的Mod逻辑
@@ -170,6 +169,5 @@ namespace ONIModTutorialCode
 ```
 ---
 
-> 🚧 **To Be Continued...**
->
+>  **To Be Continued...** >
 > 先写一点，有点累了，睡一觉

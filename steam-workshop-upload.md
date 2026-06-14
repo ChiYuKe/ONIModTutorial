@@ -1,64 +1,50 @@
-# 📤 Steam Workshop 上传指南
+# Steam 创意工坊上传
 
-配置好 `mod_info.yaml` 后，你可以使用《缺氧》游戏内置的工具将 Mod 上传至创意工坊。
+配置好 `mod_info.yaml` 之后，就可以用《缺氧》附带的工具把 Mod 上传到 Steam 创意工坊。
 
----
-
-## 一 . 上传工具
+## 一、上传工具
 
 <div align="center">
-  <img src="/images/steam-upload/Tool.png" alt="Mod上传工具" width="600" />
+  <img src="/images/steam-upload/Tool.png" alt="Mod 上传工具" width="600" />
 </div>
- 此工具是缺氧游戏附赠的，在库中可搜索到
 
----
+这个工具可以在 Steam 库里找到，属于《缺氧》随游戏提供的上传工具。
 
-## 二 . 上传已有 Mod
+## 二、上传已有 Mod
 
-如果你需要发布的 Mod，请参考下方界面：
+打开工具后，选择准备发布的 Mod 文件夹：
 
 <div align="center">
   <img src="/images/steam-upload/Tool_1.png" alt="发布界面" width="600" />
 </div>
 
-按照以下步骤配置上传信息：
+按照界面编号依次填写：
 
-* <Badge type="danger" text="1" /> **选择项目**：点击此处选择你准备好的 Mod 文件夹。
-* <Badge type="danger" text="2" /> **路径确认**：确保显示的是整个 Mod 文件夹的完整路径。
-* <Badge type="danger" text="3" /> **预览图**：选择你 Mod 文件夹中的 `preview.png` 文件（建议尺寸 512x512）。
-* <Badge type="danger" text="4" /> **Mod 名称**：输入你希望在创意工坊上显示的标题。
-
-
-
+* <Badge type="danger" text="1" /> **选择项目**：选择准备上传的 Mod 文件夹。
+* <Badge type="danger" text="2" /> **确认路径**：确认显示的是完整 Mod 目录。
+* <Badge type="danger" text="3" /> **预览图**：选择 Mod 文件夹里的 `preview.png`，建议尺寸 `512x512`。
+* <Badge type="danger" text="4" /> **Mod 名称**：填写创意工坊页面上显示的标题。
 
 ::: warning 注意事项
-1. **文件夹结构**：上传前请务必确认 `mod_info.yaml` 位于文件夹根目录。
-2. **预览图限制**：图片大小不得超过 1MB，否则 Steam 可能会上传失败。
-3. **版本号同步**：记得更新 `mod_info.yaml` 中的 `version` 字段，方便玩家识别更新内容。
+1. 上传前确认 `mod_info.yaml` 位于 Mod 文件夹根目录。
+2. 预览图不要超过 1MB，否则 Steam 可能上传失败。
+3. 更新版本时记得同步修改 `mod_info.yaml` 中的 `version` 字段。
 :::
 
-## 三 . 创意工坊 图片、标题与描述
-* <Badge type="danger" text="1" /> **编辑标题与描述**：多国语言版本标题与描述
-  **常用标签
-  ```html
-    <!-- 标题 -->
-    [h1][/h1]..[h*][/h*] [url=*][/url] [hr/]
-    <!-- 链接 -->
-    [url=链接]链接[/url] [img=链接]图片[/img]
-    <!-- 分隔符 -->
-    [hr/]
-    <!-- 表格 -->
-    [table]
-    [tr]
-    [td]单元格内容[/td]
-    [tr]
-    [table/]
-    <!-- 列表 -->
-    [list]
-    [*]列表项1[/*]
-    [*]列表项2[/*]
-    [list/]
-    <!-- 换行 -->
-    [br/>
-  ```
-* <Badge type="danger" text="2" /> **添加编辑图片/视频**：图片尺寸比例1920/1080
+## 三、图片、标题与描述
+
+创意工坊页面可以继续编辑标题、描述、截图和视频。描述区支持一部分 Steam BBCode，常用写法如下：
+
+```text
+[h1]标题[/h1]
+[url=链接]链接文字[/url]
+[img=图片链接]图片[/img]
+[hr/]
+[list]
+[*]列表项 1[/*]
+[*]列表项 2[/*]
+[/list]
+[br/]
+```
+
+截图和宣传图建议使用 `16:9` 比例，例如 `1920x1080`。
