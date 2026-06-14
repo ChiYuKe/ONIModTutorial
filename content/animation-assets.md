@@ -22,42 +22,42 @@ MyMod/
 一个建筑 Mod 的输出结构可以整理成这样：
 
 ```text
-AutomaticHarvest/
+MyBuildingMod/
 ├── anim/
 │   └── assets/
-│       └── AutomaticHarvest/
-│           ├── AutomaticHarvest_anim.bytes
-│           ├── AutomaticHarvest_build.bytes
-│           └── AutomaticHarvest.png
-├── AutomaticHarvest.dll
+│       └── MyBuilding/
+│           ├── MyBuilding_anim.bytes
+│           ├── MyBuilding_build.bytes
+│           └── MyBuilding.png
+├── MyBuildingMod.dll
 ├── mod_info.yaml
 └── mod.yaml
 ```
 
-游戏加载后，这组资源对应的动画名通常是 `AutomaticHarvest_kanim`，所以代码里这样写：
+游戏加载后，这组资源对应的动画名通常是 `MyBuilding_kanim`，所以代码里这样写：
 
 ```csharp
-Assets.GetAnim("AutomaticHarvest_kanim")
+Assets.GetAnim("MyBuilding_kanim")
 ```
 
 植物、种子、果实也是同样思路，只是每个实体一套资源目录。示例：
 
 ```text
-DarkMoonGalaxy/
+MyPlantMod/
 └── anim/
     └── assets/
-        ├── DarkMoonGalaxy/
-        │   ├── Dark_Moon_GalaxyTree_anim.bytes
-        │   ├── Dark_Moon_GalaxyTree_build.bytes
-        │   └── Dark_Moon_GalaxyTree_0.png
-        ├── DarkMoonGalaxyFruit/
-        │   ├── DarkMoonGalaxyFruit_anim.bytes
-        │   ├── DarkMoonGalaxyFruit_build.bytes
-        │   └── DarkMoonGalaxyFruit.png
-        └── DarkMoonGalaxySeed/
-            ├── DarkMoonGalaxySeed_anim.bytes
-            ├── DarkMoonGalaxySeed_build.bytes
-            └── DarkMoonGalaxySeed.png
+        ├── MyPlant/
+        │   ├── MyPlant_anim.bytes
+        │   ├── MyPlant_build.bytes
+        │   └── MyPlant.png
+        ├── MyPlantFruit/
+        │   ├── MyPlantFruit_anim.bytes
+        │   ├── MyPlantFruit_build.bytes
+        │   └── MyPlantFruit.png
+        └── MyPlantSeed/
+            ├── MyPlantSeed_anim.bytes
+            ├── MyPlantSeed_build.bytes
+            └── MyPlantSeed.png
 ```
 
 代码里写的是动画资源名，不是文件路径，也不要写 `.png`、`.bytes` 这类扩展名：
@@ -71,18 +71,18 @@ Assets.GetAnim("my_machine_kanim")
 元素材质用的动画资源有时会放在 `anim/elements`，例如：
 
 ```text
-ElementExpansion/
+MyElementMod/
 └── anim/
     ├── assets/
-    │   └── Test_element/
-    │       ├── TestElement_anim.bytes
-    │       ├── TestElement_build.bytes
-    │       └── TestElement.png
+    │   └── MyElement/
+    │       ├── MyElement_anim.bytes
+    │       ├── MyElement_build.bytes
+    │       └── MyElement.png
     └── elements/
-        └── Test_element/
-            ├── super_insulator_anim.bytes
-            ├── super_insulator_build.bytes
-            └── super_insulator_0.png
+        └── MyElement/
+            ├── MyElementSubstance_anim.bytes
+            ├── MyElementSubstance_build.bytes
+            └── MyElementSubstance.png
 ```
 
 普通建筑、物品、植物先放 `anim/assets` 就够了；只有在做元素 Substance 显示时，再考虑 `anim/elements`。

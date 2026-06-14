@@ -163,17 +163,17 @@ MyWorldgenMod/
 └── worldgen/
     ├── features/
     │   └── rift/
-    │       └── AuroraCrystalPocket.yaml
+    │       └── MyCrystalPocket.yaml
     ├── subworlds/
     │   └── rift/
-    │       └── VacuumRift.yaml
+    │       └── CrystalRift.yaml
     └── worlds/
-        └── VerdantRift.yaml
+        └── MyCrystalWorld.yaml
 ```
 
 ### 方法一：做一个矿脉 Feature
 
-如果只是想让新元素以矿脉、晶簇、团块的形式出现，最推荐先做 feature。比如 `worldgen/features/rift/AuroraCrystalPocket.yaml`：
+如果只是想让新元素以矿脉、晶簇、团块的形式出现，最推荐先做 feature。比如 `worldgen/features/rift/MyCrystalPocket.yaml`：
 
 ```yaml
 tags:
@@ -225,17 +225,17 @@ biomes:
   - name: biomes/Sedimentary/Basic
     weight: 1
 features:
-  - type: features/rift/AuroraCrystalPocket
+  - type: features/rift/MyCrystalPocket
 zoneType: Sandstone
 ```
 
 这个 subworld 文件可以放在：
 
 ```text
-worldgen/subworlds/rift/VacuumRift.yaml
+worldgen/subworlds/rift/CrystalRift.yaml
 ```
 
-`features/rift/AuroraCrystalPocket` 对应的就是 `worldgen/features/rift/AuroraCrystalPocket.yaml`。
+`features/rift/MyCrystalPocket` 对应的就是 `worldgen/features/rift/MyCrystalPocket.yaml`。
 
 ### 把 Subworld 放进 World
 
@@ -244,7 +244,7 @@ worldgen/subworlds/rift/VacuumRift.yaml
 ```yaml
 subworldFiles:
   - name: subworlds/sandstone/SandstoneStart
-  - name: subworlds/rift/VacuumRift
+  - name: subworlds/rift/CrystalRift
     minCount: 4
   - name: subworlds/magma/Bottom
 
@@ -252,7 +252,7 @@ unknownCellsAllowedSubworlds:
   - tagcommand: Default
     command: Replace
     subworldNames:
-      - subworlds/rift/VacuumRift
+      - subworlds/rift/CrystalRift
       - subworlds/sandstone/Sandstone
 ```
 
@@ -327,5 +327,5 @@ SimMessages.AddRemoveSubstance(
 - `materialCategory` 和 `tags` 是否匹配用途。
 - `SubstanceListHookup` 里是否能找到元素和参考物质。
 - 固体是否有 `IOreConfig`，否则它可能有元素但没有可掉落实体。
-- worldgen 文件路径是否和引用路径一致，比如 `features/rift/AuroraCrystalPocket`。
+- worldgen 文件路径是否和引用路径一致，比如 `features/rift/MyCrystalPocket`。
 - 新元素是否出现在 feature、biome 或模板里，且对应 world 能选到它。

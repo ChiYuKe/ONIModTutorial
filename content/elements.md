@@ -7,7 +7,7 @@
 ## 文件结构
 
 ```text
-NewElementRegistration/
+MyElementMod/
 ├── elements/
 │   └── custom_elements.yaml
 ├── assets/
@@ -26,7 +26,7 @@ NewElementRegistration/
 先把 ID 和 `SimHashes` 放在一个地方：
 
 ```csharp
-namespace NewElementRegistration
+namespace MyElementMod
 {
     public static class ModElements
     {
@@ -80,7 +80,7 @@ elements:
 ```csharp
 using UnityEngine;
 
-namespace NewElementRegistration
+namespace MyElementMod
 {
     public sealed class AuroraCrystalConfig : IOreConfig
     {
@@ -108,7 +108,7 @@ yaml 负责物性，材质通常在 `Assets.SubstanceListHookup` 后处理。最
 using HarmonyLib;
 using UnityEngine;
 
-namespace NewElementRegistration
+namespace MyElementMod
 {
     [HarmonyPatch(typeof(Assets), "SubstanceListHookup")]
     public static class AuroraCrystalSubstancePatch
@@ -145,7 +145,7 @@ namespace NewElementRegistration
 ## 本地化文本
 
 ```csharp
-namespace NewElementRegistration
+namespace MyElementMod
 {
     public static class STRINGS
     {
