@@ -80,7 +80,8 @@ export default defineConfig({
             { text: '贡献者名单', link: '/contributors' },
             { text: '加入贡献', link: '/contribute' },
             { text: '新闻公告', link: '/announcements' },
-            { text: '创意工坊', link: '/workshop-list' }
+            { text: '创意工坊', link: '/workshop-list' },
+            { text: 'Wiki 更改追踪', link: '/wiki-changes' }
           ]
         }
       ],

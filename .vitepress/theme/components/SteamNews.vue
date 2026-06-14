@@ -196,14 +196,15 @@ onMounted(async () => {
 .news-card-inner {
   display: flex;
   justify-content: space-between;
-  background: #2a313d;
-  border: 1px solid #535a66;
-  border-radius: 4px;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
   transition: transform 0.2s, background 0.2s;
 }
 
 .news-card:hover .news-card-inner {
-  background: #363f4c;
+  background: var(--vp-c-bg-mute);
+  border-color: var(--vp-c-brand-1);
   transform: translateX(4px);
 }
 
@@ -220,22 +221,22 @@ onMounted(async () => {
 }
 
 .tag {
-  color: #8f98a0;
+  color: var(--vp-c-text-2);
 }
 
 .date {
-  color: #66c0f4;
+  color: var(--vp-c-brand-1);
 }
 
 .title {
   margin: 6px 0 0;
   font-size: 1.1rem;
-  color: #fff;
+  color: var(--vp-c-text-1);
 }
 
 .description {
   font-size: 0.85rem;
-  color: #acb2b8;
+  color: var(--vp-c-text-2);
 }
 
 
@@ -257,13 +258,13 @@ onMounted(async () => {
 
 
 .global-tooltip {
-  background: rgba(18, 22, 28, 0.96);
-  border: 1px solid #3d4450;
-  border-radius: 4px;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
   padding: 12px;
   width: 700px;
 
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--vp-shadow-3);
   z-index: 9999999;
 
   pointer-events: none;
@@ -271,7 +272,7 @@ onMounted(async () => {
 
 .tooltip-line {
   font-size: 0.8rem;
-  color: #dcdedf;
+  color: var(--vp-c-text-1);
   line-height: 1.45;
   margin-bottom: 6px;
 }
@@ -279,11 +280,11 @@ onMounted(async () => {
 .tooltip-line.bullet {
   padding-left: 14px;
   text-indent: -14px;
-  color: #c7d5e0;
+  color: var(--vp-c-text-2);
 }
 
 .tooltip-line.ellipsis {
-  color: #66c0f4;
+  color: var(--vp-c-brand-1);
   font-weight: 500;
 }
 
