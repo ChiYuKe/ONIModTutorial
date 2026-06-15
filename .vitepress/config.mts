@@ -67,6 +67,7 @@ export default defineConfig({
             { text: '动画资源制作', link: '/content/animation-assets' },
             { text: '自定义效果、特质与属性', link: '/content/effects-traits-attributes' },
             { text: '自定义 UI', link: '/content/custom-ui' },
+            { text: '翻译文本与本地化', link: '/content/localization' },
             { text: '植物深度教程', link: '/content/plants-advanced' }
           ]
         },
@@ -107,6 +108,7 @@ export default defineConfig({
             { text: '动画资源制作', link: '/content/animation-assets' },
             { text: '自定义效果、特质与属性', link: '/content/effects-traits-attributes' },
             { text: '自定义 UI', link: '/content/custom-ui' },
+            { text: '翻译文本与本地化', link: '/content/localization' },
             { text: '植物深度教程', link: '/content/plants-advanced' }
           ]
         }
