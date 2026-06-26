@@ -90,15 +90,11 @@ namespace MyElementMod
         {
             return EntityTemplates.CreateSolidOreEntity(ElementID, null);
         }
-
-        public void OnPrefabInit(GameObject inst) { }
-        public void OnSpawn(GameObject inst) { }
-        public string[] GetDlcIds() => null;
     }
 }
 ```
 
-这样游戏就能把 `AuroraCrystal` 当作一种固体矿物来处理。
+当前源码里的 `IOreConfig` 只需要 `ElementID` 和 `CreatePrefab()`。这样游戏就能把 `AuroraCrystal` 当作一种固体矿物来处理。
 
 ## 补材质和动画
 
@@ -155,7 +151,6 @@ namespace MyElementMod
             {
                 public static LocString NAME = "极光晶体";
                 public static LocString DESC = "一个用于演示新元素注册流程的自定义固体元素。";
-                public static LocString EFFECT = "可作为原材料被过滤、储存和生成。";
             }
         }
     }

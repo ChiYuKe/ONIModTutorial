@@ -111,14 +111,20 @@ public static class DetailsScreen_OnPrefabInit_Patch
 {
     public static void Postfix(DetailsScreen __instance)
     {
+        GameObject body = Traverse.Create(__instance)
+            .Field<GameObject>("sideScreen2ContentBody")
+            .Value;
+
         GameObject panel = new GameObject("MyBuildingSideScreen");
-        panel.transform.SetParent(__instance.sideScreenContentBody, false);
+        panel.transform.SetParent(
+            body != null ? body.transform : __instance.transform,
+            false);
         panel.AddComponent<MyBuildingSideScreen>();
     }
 }
 ```
 
-不同版本字段名可能有差异。如果这里编译不过，去源码里看 `DetailsScreen` 当前版本的侧栏容器叫什么。
+当前源码里侧栏容器字段名是 `sideScreen2ContentBody`，它是私有序列化字段，示例用 Harmony 的 `Traverse` 读取。不同版本 UI 层级可能有差异，面板不显示时先用 Unity Explorer、dnSpy 或日志确认当前版本的字段名和容器对象。
 
 ## 构建内容
 

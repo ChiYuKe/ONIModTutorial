@@ -165,7 +165,8 @@ EntityTemplates.CreateLooseEntity(
 
 ```csharp
 EntityTemplates.CreateAndRegisterPreviewForPlant(
-    plant,
+    seed,
+    "MyPlant_preview",
     Assets.GetAnim("my_plant_kanim"),
     "place",
     1,

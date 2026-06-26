@@ -82,13 +82,13 @@ plant.AddOrGet<BlightVulnerable>();
 
 如果没有做枯萎动画，可以先不要加。加了组件却没有对应动画，植物可能在枯萎阶段显示异常。
 
-休眠通常由原版监视器处理。自定义状态机里可以读取：
+休眠逻辑由 `Growing` 状态机内部处理，通过 `GameHashes.CropSleep` 和 `GameHashes.CropWakeUp` 事件驱动。自定义状态机接入休眠可以读取 `Growing.StatesInstance`：
 
 ```csharp
 private static bool IsSleeping(MyPlant.StatesInstance smi)
 {
-    CropSleepingMonitor.Instance sleep = smi.master.GetSMI<CropSleepingMonitor.Instance>();
-    return sleep != null && sleep.IsSleeping();
+    Growing.StatesInstance growing = smi.master.GetSMI<Growing.StatesInstance>();
+    return growing != null && growing.IsStalledByCustomCondition();
 }
 ```
 

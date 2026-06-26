@@ -62,19 +62,24 @@ export default defineConfig({
             { text: '新增物品', link: '/content/items' },
             { text: '新增生物', link: '/content/creatures' },
             { text: '新增元素', link: '/content/elements' },
+            { text: '配方系统', link: '/content/recipes' },
+            { text: '科技树', link: '/content/research' },
             { text: '状态机', link: '/content/state-machines' },
             { text: '元素深度教程', link: '/content/elements-advanced' },
+            { text: '世界生成', link: '/content/worldgen' },
+            { text: '植物深度教程', link: '/content/plants-advanced' },
             { text: '动画资源制作', link: '/content/animation-assets' },
             { text: '自定义效果、特质与属性', link: '/content/effects-traits-attributes' },
+            { text: '存档序列化', link: '/content/serialization' },
             { text: '自定义 UI', link: '/content/custom-ui' },
-            { text: '翻译文本与本地化', link: '/content/localization' },
-            { text: '植物深度教程', link: '/content/plants-advanced' }
+            { text: '翻译文本与本地化', link: '/content/localization' }
           ]
         },
         {
           text: '04. 发布与维护',
           collapsed: true,
           items: [
+            { text: 'Mod 打包与发布', link: '/content/mod-packaging' },
             { text: 'Steam 创意工坊上传', link: '/steam-workshop-upload' },
             { text: '多版本兼容性处理', link: '/version-compatibility' },
             { text: '开源协议与社区规范', link: '/community-guidelines' }
@@ -103,13 +108,18 @@ export default defineConfig({
             { text: '新增物品', link: '/content/items' },
             { text: '新增生物', link: '/content/creatures' },
             { text: '新增元素', link: '/content/elements' },
+            { text: '配方系统', link: '/content/recipes' },
+            { text: '科技树', link: '/content/research' },
             { text: '状态机', link: '/content/state-machines' },
             { text: '元素深度教程', link: '/content/elements-advanced' },
+            { text: '世界生成', link: '/content/worldgen' },
+            { text: '植物深度教程', link: '/content/plants-advanced' },
             { text: '动画资源制作', link: '/content/animation-assets' },
             { text: '自定义效果、特质与属性', link: '/content/effects-traits-attributes' },
+            { text: '存档序列化', link: '/content/serialization' },
             { text: '自定义 UI', link: '/content/custom-ui' },
             { text: '翻译文本与本地化', link: '/content/localization' },
-            { text: '植物深度教程', link: '/content/plants-advanced' }
+            { text: 'Mod 打包与发布', link: '/content/mod-packaging' }
           ]
         }
       ]

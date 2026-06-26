@@ -63,7 +63,6 @@ namespace MyFirstPlant
 
         public void OnPrefabInit(GameObject inst) { }
         public void OnSpawn(GameObject inst) { }
-        public string[] GetDlcIds() => null;
     }
 }
 ```
@@ -76,6 +75,7 @@ namespace MyFirstPlant
 
 ```csharp
 using System.Collections.Generic;
+using TUNING;
 using UnityEngine;
 
 namespace MyFirstPlant
@@ -124,8 +124,9 @@ namespace MyFirstPlant
             go.AddOrGet<StandardCropPlant>();
             go.AddOrGet<BlightVulnerable>();
 
-            EntityTemplates.CreateAndRegisterSeedForPlant(
+            GameObject seed = EntityTemplates.CreateAndRegisterSeedForPlant(
                 go,
+                DlcRestrictionsUtil.GetTransientHelperObjectFromAllowList(null),
                 SeedProducer.ProductionType.Harvest,
                 SEED_ID,
                 STRINGS.CREATURES.SPECIES.SEEDS.MYFIRSTPLANT.NAME,
@@ -141,7 +142,8 @@ namespace MyFirstPlant
             );
 
             EntityTemplates.CreateAndRegisterPreviewForPlant(
-                go,
+                seed,
+                ID + "_preview",
                 Assets.GetAnim("my_first_plant_kanim"),
                 "place",
                 1,
@@ -157,12 +159,13 @@ namespace MyFirstPlant
         }
 
         public void OnSpawn(GameObject inst) { }
-        public string[] GetDlcIds() => null;
     }
 }
 ```
 
 `crop_id` 决定植物成熟后产出什么。`max_age` 是生长周期，单位是游戏秒。
+
+`CreateAndRegisterSeedForPlant()` 当前推荐签名需要一个 `IHasDlcRestrictions` 参数。示例里的 `DlcRestrictionsUtil.GetTransientHelperObjectFromAllowList(null)` 表示不限制 DLC；如果你的配置类自己实现了 `IHasDlcRestrictions`，也可以传 `this`。
 
 ## 灌溉和施肥
 

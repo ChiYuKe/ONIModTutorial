@@ -29,6 +29,8 @@ namespace MyEffects
 }
 ```
 
+`Db.Get().effects` 的类型是 `ResourceSet<Effect>`。
+
 建议集中写一个 `ModEffects.RegisterAll()`，后面维护会清楚很多。
 
 ## 创建一个效果
@@ -45,7 +47,7 @@ namespace MyEffects
     {
         public const string QUICK_LEARNER = "MyQuickLearner";
 
-        public static void RegisterAll(ModifierSet effects)
+        public static void RegisterAll(ResourceSet<Effect> effects)
         {
             Effect effect = new Effect(
                 QUICK_LEARNER,
@@ -148,7 +150,7 @@ Trait trait = new Trait(
     "MyColdResistant",
     "耐寒体质",
     "这个复制人更适合寒冷环境。",
-    null,
+    0f,
     false,
     null,
     true,

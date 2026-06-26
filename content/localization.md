@@ -16,9 +16,7 @@ Mod 里的文本不要散在各个类里。建筑名、物品说明、按钮文�
 MyMod/
 ├── MyMod.dll
 ├── mod.yaml
-├── STRINGS.cs
 └── translations/
-    ├── zh.po
     └── en.po
 ```
 
@@ -78,7 +76,6 @@ namespace MyMod
         public static void Postfix()
         {
             Localization.RegisterForTranslation(typeof(STRINGS));
-            LocString.CreateLocStringKeys(typeof(STRINGS), null);
             LoadCurrentLocale();
         }
 
@@ -99,7 +96,7 @@ namespace MyMod
 
 这段代码做了两件事：
 
-- `RegisterForTranslation` 和 `CreateLocStringKeys` 让 `LocString` 生成可翻译路径。
+- `RegisterForTranslation` 会按 `STRINGS.` 前缀为当前程序集里的 `LocString` 生成可翻译路径。
 - `OverloadStrings` 用当前语言文件覆盖默认文本。
 
 ## 生成翻译模板
@@ -154,7 +151,6 @@ STRINGS.BUILDINGS.PREFABS.MYBUILDING.EFFECT
 ```csharp
 STRINGS.ITEMS.INDUSTRIAL_PRODUCTS.MYITEM.NAME
 STRINGS.ITEMS.INDUSTRIAL_PRODUCTS.MYITEM.DESC
-STRINGS.ITEMS.INDUSTRIAL_PRODUCTS.MYITEM.EFFECT
 ```
 
 食物：
@@ -184,7 +180,6 @@ STRINGS.CREATURES.SPECIES.SEEDS.MYPLANTSEED.DESC
 ```csharp
 STRINGS.ELEMENTS.MYELEMENT.NAME
 STRINGS.ELEMENTS.MYELEMENT.DESC
-STRINGS.ELEMENTS.MYELEMENT.EFFECT
 ```
 
 效果：

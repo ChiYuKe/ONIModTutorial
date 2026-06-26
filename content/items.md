@@ -57,7 +57,6 @@ namespace MyFirstItem
 
         public void OnPrefabInit(GameObject inst) { }
         public void OnSpawn(GameObject inst) { }
-        public string[] GetDlcIds() => null;
     }
 }
 ```
@@ -150,7 +149,6 @@ namespace MyFirstItem
                 {
                     public static LocString NAME = "我的第一个物品";
                     public static LocString DESC = "一个用于测试实体注册的掉落物。";
-                    public static LocString EFFECT = "可以被选择、拾取和储存。";
                 }
             }
         }
