@@ -2,6 +2,7 @@ const DEFAULT_APP_ID = 457140
 const DEFAULT_LIMIT = 6
 const MAX_LIMIT = 20
 const CACHE_VERSION = 'v2'
+const WORKSHOP_CACHE_TTL = 3600
 const STEAM_COMMUNITY_ORIGIN = 'https://steamcommunity.com'
 const STEAM_API_ORIGIN = 'https://api.steampowered.com'
 
@@ -92,7 +93,7 @@ async function handleWorkshop(url, env, ctx) {
   }
 
   const response = json(body, 200, {
-    'Cache-Control': items.length ? 'public, max-age=900' : 'no-store'
+    'Cache-Control': items.length ? `public, max-age=${WORKSHOP_CACHE_TTL}` : 'no-store'
   })
 
   if (items.length) {
@@ -366,7 +367,7 @@ async function postFormJson(url, body) {
     },
     body,
     cf: {
-      cacheTtl: 900,
+      cacheTtl: WORKSHOP_CACHE_TTL,
       cacheEverything: true
     }
   })
@@ -388,19 +389,19 @@ function steamRequestInit(accept) {
       'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8'
     },
     cf: {
-      cacheTtl: 900,
+      cacheTtl: WORKSHOP_CACHE_TTL,
       cacheEverything: true
     }
   }
 }
 
 function normalizeSort(sort) {
-  const allowed = new Set(['trend', 'popular', 'mostrecent', 'totaluniquesubscribers', 'totaluniquevisitor'])
+  const allowed = new Set(['trend', 'popular', 'mostrecent', 'lastupdated', 'totaluniquesubscribers', 'totaluniquevisitor'])
   return allowed.has(sort) ? sort : 'trend'
 }
 
 function queryTypeForSort(sort) {
-  if (sort === 'mostrecent') return 4
+  if (sort === 'mostrecent' || sort === 'lastupdated') return 4
   if (sort === 'totaluniquesubscribers' || sort === 'popular') return 0
   return 3
 }
