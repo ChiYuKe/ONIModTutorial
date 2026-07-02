@@ -11,71 +11,14 @@
 * 路径：`%USERPROFILE%\Documents\Klei\OxygenNotIncluded\mods\`
 * 操作：在这个目录下创建 `Dev` 文件夹。
 
-## 二、创建项目
+## 二、安装项目模板
 
-1. 打开 **Visual Studio 2022**。
-2. 选择 **创建新项目**，搜索 **类库**，建议选择支持 **.NET Standard 2.1** 的类库模板。
-3. 项目名称填 `MyFirstMod`。
-4. 目标框架选择 **.NET Standard 2.1**。
+本教程推荐直接使用项目模板。模板会生成：
 
-## 三、导入游戏核心库
-
-你需要把游戏的 `.dll` 文件添加到项目引用里，Visual Studio 才能识别《缺氧》的类型和方法。
-
-1. 在 **解决方案资源管理器** 中右键 **引用 (References)**，选择 **添加引用**。
-2. 点击 **浏览**，进入游戏目录：
-
-```text
-...\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed\
-```
-
-3. 选中并添加这些文件：
-
-* `Assembly-CSharp.dll`
-* `Assembly-CSharp-firstpass.dll`
-* `0Harmony.dll`
-* `UnityEngine.dll`
-* `UnityEngine.CoreModule.dll`
-
-## 四、编写补丁代码
-
-::: info 进阶指引
-想继续了解补丁写法，可以先看 [Harmony 补丁整理](./harmony-reference.md#postfix)。
-:::
-
-删除项目自动生成的 `Class1.cs` 里的所有内容，粘贴下面的代码：
-
-```csharp
-using HarmonyLib;
-
-namespace MyFirstMod
-{
-    // 告诉游戏：要在 ElectrolyzerConfig 的 CreateBuildingDef 执行完后动刀
-    [HarmonyPatch(typeof(ElectrolyzerConfig), "CreateBuildingDef")]
-    public class MyFirstPatch
-    {
-        // Postfix 代表后置补丁
-        public static void Postfix(ref BuildingDef __result)
-        {
-            // 将电解器的功耗改为 1 瓦
-            __result.EnergyConsumptionWhenActive = 1f;
-            Debug.Log("电解器的功耗已被修改为 1 瓦");
-        }
-    }
-}
-```
-
-### 调试技巧
-
-如果 Mod 运行不正常，先看游戏日志：
-
-```text
-%USERPROFILE%\AppData\LocalLow\Klei\Oxygen Not Included\player.log
-```
-
-## 五、下载项目模板 (可选)
-
-如果你不想从空项目开始，也可以直接用这份项目模板。下面的路径按 Visual Studio 2022 来写。
+* `Mod.cs`：Mod 入口和一个最小 Harmony 补丁示例。
+* `STRINGS.cs`：本地化字符串入口。
+* `mod.yaml` / `mod_info.yaml`：Mod 元数据。
+* Debug 输出路径：`%USERPROFILE%\Documents\Klei\OxygenNotIncluded\mods\Dev\<项目名>\`
 
 ### 安装方法
 
@@ -94,7 +37,7 @@ namespace MyFirstMod
   </div>
 </details>
 
-重启 Visual Studio 后，创建项目时就能看到这个模板。
+重启 Visual Studio 后，创建项目时搜索 `ONI Mod`。
 
 <details>
   <summary>点击展开查看预览图</summary>
@@ -104,9 +47,91 @@ namespace MyFirstMod
   </div>
 </details>
 
+::: warning 检查游戏引用路径
+模板默认引用这个游戏目录：
+
+```text
+D:\Program Files (x86)\Steam\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed
+```
+
+如果你的《缺氧》不在这个位置，创建项目后打开 `.csproj`，修改 `GameManagedDir` 为你自己的 `Managed` 目录。
+:::
+
+## 三、创建项目
+
+1. 打开 **Visual Studio**。
+2. 选择 **创建新项目**，搜索 **ONI Mod**。
+3. 项目名称填 `MyFirstMod`。
+4. 创建完成后，确认项目中能看到 `Mod.cs`、`STRINGS.cs`、`mod.yaml` 和 `mod_info.yaml`。
+
+## 四、确认游戏核心库
+
+模板已经添加了常用引用。展开 **依赖项**，应该能看到类似下面的程序集：
+
+* `0Harmony.dll`
+* `Assembly-CSharp.dll`
+* `Assembly-CSharp-firstpass.dll`
+* `UnityEngine.CoreModule.dll`
+* `UnityEngine.UI.dll`
+* `Unity.TextMeshPro.dll`
+
+如果 `Mod.cs` 里的 `HarmonyLib`、`KMod`、`UnityEngine` 仍然是红色，通常是 `GameManagedDir` 路径不对。改完 `.csproj` 后，右键项目选择 **重新加载项目**。
+
+## 五、编写补丁代码
+
+::: info 进阶指引
+想继续了解补丁写法，可以先看 [Harmony 补丁整理](./harmony-reference.md#postfix)。
+:::
+
+打开模板生成的 `Mod.cs`，把示例补丁替换成下面的代码：
+
+```csharp
+using HarmonyLib;
+using KMod;
+using UnityEngine;
+
+namespace MyFirstMod
+{
+    public sealed class Mod : UserMod2
+    {
+        public override void OnLoad(Harmony harmony)
+        {
+            base.OnLoad(harmony);
+            Debug.Log("[MyFirstMod] Loaded");
+        }
+
+        // 告诉游戏：要在 ElectrolyzerConfig 的 CreateBuildingDef 执行完后动刀
+        [HarmonyPatch(typeof(ElectrolyzerConfig), "CreateBuildingDef")]
+        private static class ElectrolyzerPatch
+        {
+            // Postfix 代表后置补丁
+            private static void Postfix(ref BuildingDef __result)
+            {
+                // 将电解器的功耗改为 1 瓦
+                __result.EnergyConsumptionWhenActive = 1f;
+                Debug.Log("电解器的功耗已被修改为 1 瓦");
+            }
+        }
+    }
+}
+```
+
+### 调试技巧
+
+如果 Mod 运行不正常，先看游戏日志：
+
+```text
+%USERPROFILE%\AppData\LocalLow\Klei\Oxygen Not Included\player.log
+```
+
 ## 六、编译与部署
 
 1. 点击顶部菜单栏的 **生成 (Build)** -> **生成解决方案**，或者右键项目选择 **生成 (Build)**。
-2. 进入项目的 `bin/Debug` 目录，找到 `MyFirstMod.dll`。
-3. 在 `Documents\Klei\OxygenNotIncluded\mods\Dev\` 中创建 `MyFirstMod` 文件夹。
-4. 把 `MyFirstMod.dll` 放进去，并补上 `mod.yaml` 和 `mod_info.yaml`。
+2. 模板会把 Debug 构建结果直接输出到：
+
+```text
+%USERPROFILE%\Documents\Klei\OxygenNotIncluded\mods\Dev\MyFirstMod\
+```
+
+3. 确认这个目录里有 `MyFirstMod.dll`、`mod.yaml` 和 `mod_info.yaml`。
+4. 启动游戏，在 Mod 列表里启用 `MyFirstMod`。
