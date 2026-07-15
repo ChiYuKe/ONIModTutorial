@@ -1,0 +1,7 @@
+msgctxt "STRINGS.UI.TUTORIAL.TITLE"
+msgid "ONI Tutorial Localization"
+msgstr "ONI Tutorial Localization"
+
+msgctxt "STRINGS.UI.TUTORIAL.DESCRIPTION"
+msgid "A string registered through the current localization flow."
+msgstr "A string registered through the current localization flow."

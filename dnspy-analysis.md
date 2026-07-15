@@ -1,3 +1,14 @@
+---
+testedGameBuild: 740622
+targetFramework: netstandard2.1
+apiVersion: 2
+lastVerified: 2026-07-15
+---
+
+::: info 验证环境
+本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+:::
+
 # 游戏源码分析工具
 
 想真正理解《缺氧》的行为逻辑，光看教程不够，还是得回到游戏源码本身。

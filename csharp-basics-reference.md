@@ -1,6 +1,15 @@
 ---
 sidebar: false
+testedGameBuild: 740622
+targetFramework: netstandard2.1
+apiVersion: 2
+lastVerified: 2026-07-15
 ---
+
+::: info 验证环境
+本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+:::
+
 <a href="javascript:history.back()" class="back-button">
   ⬅ 返回
 </a>
@@ -78,7 +87,7 @@ public class XXXComponent : KMonoBehaviour {}
 public void DoSomething() {}
 ```
 
-### Patch 方法（必须这样）
+### Patch 方法的常见写法
 
 ```csharp
 public static void Postfix() {}
@@ -86,33 +95,34 @@ public static void Postfix() {}
 
 原因一句话解释：
 
-> Harmony **不会 new 你的类**，只能调用静态方法。
+> 常见情况下，Harmony 直接调用静态补丁方法；因此示例统一使用 `static`。
 
-👉 **Patch 写错 90% 都是这里的问题** ---
+补丁方法的参数和返回值仍需与目标方法的注入规则匹配。
 
-## 三、ref：为什么 ONI Patch 能“改游戏”
+## 三、ref：何时需要按引用传递
 
-### 没有 ref（改不到）
+### 修改引用类型对象的属性
 
 ```csharp
-public static void Postfix(BuildingDef def)
+public static void Postfix(BuildingDef __result)
 {
-    def.EnergyConsumptionWhenActive = 1f; // ❌ 无效
+    __result.EnergyConsumptionWhenActive = 1f;
 }
 ```
 
-### 有 ref（直接改内存）
+`BuildingDef` 是引用类型。只修改对象属性时，不需要 `ref`。
+
+### 替换返回值引用
 
 ```csharp
-public static void Postfix(ref BuildingDef __result)
+public static void Postfix(ref int __result)
 {
-    __result.EnergyConsumptionWhenActive = 1f; //  生效
+    __result += 1;
 }
 ```
 
-一句话结论：
+只有要替换整个返回值，或目标参数本身是值类型并需要写回时，才需要 `ref`。上例用 `int` 展示值类型写回；对于原方法返回值，Harmony 使用 `__result` 注入，具体是否加 `ref` 取决于你是修改对象还是替换引用。
 
-> **Harmony 能改游戏，全靠 ref。** ---
 
 ## 四、组件思维：ONI ≈ Unity
 

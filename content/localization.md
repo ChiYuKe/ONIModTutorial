@@ -1,3 +1,14 @@
+---
+testedGameBuild: 740622
+targetFramework: netstandard2.1
+apiVersion: 2
+lastVerified: 2026-07-15
+---
+
+::: info 验证环境
+本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+:::
+
 # 翻译文本与本地化
 
 Mod 里的文本不要散在各个类里。建筑名、物品说明、按钮文字、效果描述都应该集中放到 `STRINGS`，再用翻译文件覆盖不同语言。
@@ -24,79 +35,22 @@ MyMod/
 
 ## 定义 STRINGS
 
-普通文本优先用 `LocString`，不要直接写 `string`：
+普通文本优先用 `LocString`，不要直接写 `string`。当前可编译的字符串声明位于 `examples/Localization/STRINGS.cs`：
 
-```csharp
-namespace MyMod
-{
-    public static class STRINGS
-    {
-        public static class BUILDINGS
-        {
-            public static class PREFABS
-            {
-                public static class MYBUILDING
-                {
-                    public static LocString NAME = "我的建筑";
-                    public static LocString DESC = "一个用于演示本地化的建筑。";
-                    public static LocString EFFECT = "显示名称、描述和效果文本。";
-                }
-            }
-        }
-
-        public static class UI
-        {
-            public static class MYBUILDING
-            {
-                public static LocString TITLE = "建筑设置";
-                public static LocString ENABLE = "启用";
-                public static LocString DISABLE = "停用";
-            }
-        }
-    }
-}
-```
+<<< @/examples/Localization/STRINGS.cs{csharp}
 
 类名通常用大写 ID。比如建筑 ID 是 `MyBuilding`，文本路径里常写成 `MYBUILDING`。
 
 ## 注册本地化
 
-常见做法是在 `Localization.Initialize` 后注册 `STRINGS`，然后加载当前语言的 `.po`：
+常见做法是在 `Localization.Initialize` 后注册 `STRINGS`，然后加载当前语言的 `.po`。完整可编译示例位于 `examples/Localization/Mod.cs`：
 
-```csharp
-using System.IO;
-using System.Reflection;
-using HarmonyLib;
+<<< @/examples/Localization/Mod.cs{csharp}
 
-namespace MyMod
-{
-    [HarmonyPatch(typeof(Localization), "Initialize")]
-    public static class Localization_Initialize_Patch
-    {
-        public static void Postfix()
-        {
-            Localization.RegisterForTranslation(typeof(STRINGS));
-            LoadCurrentLocale();
-        }
-
-        private static void LoadCurrentLocale()
-        {
-            string modPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            string code = Localization.GetLocale()?.Code ?? "en";
-            string poPath = Path.Combine(modPath, "translations", code + ".po");
-
-            if (File.Exists(poPath))
-            {
-                Localization.OverloadStrings(Localization.LoadStringsFile(poPath, false));
-            }
-        }
-    }
-}
-```
-
-这段代码做了两件事：
+这段代码按固定顺序完成三件事：
 
 - `RegisterForTranslation` 会按 `STRINGS.` 前缀为当前程序集里的 `LocString` 生成可翻译路径。
+- `LocString.CreateLocStringKeys` 为运行时字符串创建游戏使用的 key。
 - `OverloadStrings` 用当前语言文件覆盖默认文本。
 
 ## 生成翻译模板

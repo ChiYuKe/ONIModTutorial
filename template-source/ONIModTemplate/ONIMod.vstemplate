@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VSTemplate Version="3.0.0" Type="Project" xmlns="http://schemas.microsoft.com/developer/vstemplate/2005">
+  <TemplateData>
+    <Name>ONI Mod</Name>
+    <Description>创建一个 C# 缺氧 Mod 项目，包含 Harmony、KMod 入口和 Mod 元数据。</Description>
+    <ProjectType>CSharp</ProjectType>
+    <ProjectSubType>
+    </ProjectSubType>
+    <SortOrder>1000</SortOrder>
+    <DefaultName>ONIMod</DefaultName>
+    <ProvideDefaultName>true</ProvideDefaultName>
+    <Icon>ONIMod.png</Icon>
+    <PreviewImage>ONIMod.png</PreviewImage>
+    <LocationField>Enabled</LocationField>
+    <EnableLocationBrowseButton>true</EnableLocationBrowseButton>
+    <LanguageTag>C#</LanguageTag>
+    <PlatformTag>Windows</PlatformTag>
+    <ProjectTypeTag>Game</ProjectTypeTag>
+  </TemplateData>
+  <TemplateContent>
+    <Project File="ONIMod.csproj" TargetFileName="$safeprojectname$.csproj" ReplaceParameters="true">
+      <ProjectItem ReplaceParameters="true" TargetFileName="Mod.cs">Mod.cs</ProjectItem>
+      <ProjectItem ReplaceParameters="true" TargetFileName="STRINGS.cs">STRINGS.cs</ProjectItem>
+      <ProjectItem ReplaceParameters="true" TargetFileName="mod.yaml">mod.yaml</ProjectItem>
+      <ProjectItem ReplaceParameters="true" TargetFileName="mod_info.yaml">mod_info.yaml</ProjectItem>
+      <ProjectItem ReplaceParameters="true" TargetFileName="Properties\AssemblyInfo.cs">Properties\AssemblyInfo.cs</ProjectItem>
+    </Project>
+  </TemplateContent>
+</VSTemplate>

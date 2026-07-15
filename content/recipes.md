@@ -1,3 +1,14 @@
+---
+testedGameBuild: 740622
+targetFramework: netstandard2.1
+apiVersion: 2
+lastVerified: 2026-07-15
+---
+
+::: info 验证环境
+本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+:::
+
 # 配方系统
 
 新增物品、食物、材料后，玩家最常见的疑问是"怎么获得它"。配方系统让物品可以通过制造建筑产出——不管是烹饪台、碎石机、炼油厂还是你自己做的新建筑。
@@ -12,44 +23,9 @@
 
 ## 最简配方
 
-一个单输入、单输出的配方：
+一个单输入、单输出的配方见可编译示例 `examples/Recipe/Mod.cs`：
 
-```csharp
-using System.Collections.Generic;
-using UnityEngine;
-
-namespace MyFirstRecipe
-{
-    public static class MyFirstRecipeBuilder
-    {
-        public static void Register()
-        {
-            ComplexRecipe.RecipeElement[] ingredients = new ComplexRecipe.RecipeElement[]
-            {
-                new ComplexRecipe.RecipeElement(TagManager.Create("RawEgg"), 1f)
-            };
-
-            ComplexRecipe.RecipeElement[] results = new ComplexRecipe.RecipeElement[]
-            {
-                new ComplexRecipe.RecipeElement(TagManager.Create("CookedEgg"), 1f,
-                    ComplexRecipe.RecipeElement.TemperatureOperation.Heated, false)
-            };
-
-            string recipeId = ComplexRecipeManager.MakeRecipeID(
-                "CookingStation", ingredients, results);
-
-            ComplexRecipe recipe = new ComplexRecipe(recipeId, ingredients, results)
-            {
-                time = 20f,
-                description = "把生蛋加热成煎蛋。",
-                nameDisplay = ComplexRecipe.RecipeNameDisplay.Result,
-                fabricators = new List<Tag> { TagManager.Create("CookingStation") },
-                sortOrder = 1
-            };
-        }
-    }
-}
-```
+<<< @/examples/Recipe/Mod.cs{csharp}
 
 关键点：
 
@@ -103,39 +79,9 @@ new ComplexRecipe.RecipeElement(
 
 最常见的需求是——我做了新食物，想让它能在原版烹饪台做出来。
 
-以烹饪台为例：
+以烹饪台为例，补丁实现也位于 `examples/Recipe/Mod.cs`：
 
-```csharp
-[HarmonyPatch(typeof(CookingStationConfig), "ConfigureRecipes")]
-public static class CookingStationConfig_ConfigureRecipes_Patch
-{
-    public static void Postfix()
-    {
-        ComplexRecipe.RecipeElement[] ingredients = new ComplexRecipe.RecipeElement[]
-        {
-            new ComplexRecipe.RecipeElement(MyFoodConfig.ID, 2f)
-        };
-
-        ComplexRecipe.RecipeElement[] results = new ComplexRecipe.RecipeElement[]
-        {
-            new ComplexRecipe.RecipeElement(MyCookedFoodConfig.ID, 1f,
-                ComplexRecipe.RecipeElement.TemperatureOperation.Heated, false)
-        };
-
-        string recipeId = ComplexRecipeManager.MakeRecipeID(
-            "CookingStation", ingredients, results);
-
-        new ComplexRecipe(recipeId, ingredients, results)
-        {
-            time = TUNING.FOOD.RECIPES.STANDARD_COOK_TIME,
-            description = "把我的食材烹饪成成品。",
-            nameDisplay = ComplexRecipe.RecipeNameDisplay.Result,
-            fabricators = new List<Tag> { TagManager.Create("CookingStation") },
-            sortOrder = 50
-        };
-    }
-}
-```
+<<< @/examples/Recipe/Mod.cs{csharp}
 
 如果不想 patch `ConfigureRecipes`，也可以在 `Db.Initialize` 后注册。只要在 `ComplexRecipeManager.PostProcess()` 之前构造了 `ComplexRecipe`，配方就会被识别。
 

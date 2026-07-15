@@ -49,7 +49,6 @@ export default defineConfig({
             { text: 'Mod 结构', link: '/mod-structure' },
             { text: '第一个 Mod', link: '/first-mod-tutorial' },
             { text: 'StorageNetwork 制作案例', link: '/storage-network-tutorial' },
-            { text: '编译流程扩展', link: '/build-and-debug' },
             { text: 'Unity 资源使用', link: '/resource-unity' }
           ]
         },
@@ -93,7 +92,8 @@ export default defineConfig({
             { text: '加入贡献', link: '/contribute' },
             { text: '新闻公告', link: '/announcements' },
             { text: '创意工坊', link: '/workshop-list' },
-            { text: 'Wiki 更改追踪', link: '/wiki-changes' }
+            { text: 'Wiki 更改追踪', link: '/wiki-changes' },
+            { text: '技术文档写作规范', link: '/docs/style-guide' }
           ]
         }
       ],
@@ -128,6 +128,12 @@ export default defineConfig({
     editLink: {
       pattern: 'https://github.com/ChiYuKe/ONIModTutorial/edit/main/:path',
       text: '在 GitHub 上编辑此页'
+    },
+    modificationHistory: {
+      owner: 'ChiYuKe',
+      repo: 'ONIModTutorial',
+      branch: 'main',
+      maxEntries: 8
     },
     search: {
       provider: 'local'

@@ -1,49 +1,85 @@
-# 📂 Mod 目录结构
+---
+testedGameBuild: 740622
+targetFramework: netstandard2.1
+apiVersion: 2
+lastVerified: 2026-07-15
+---
 
-一个标准的《缺氧》Mod 目录通常包含以下核心文件。理解这些文件的角色是开发的第一步。
+# Mod 目录结构
 
-## 一、典型结构总览
+本页说明 DLL Mod 的最小发布结构，以及 `mod.yaml` 和 `mod_info.yaml` 的职责。
 
-每个模组都使用一个单独文件夹，例如，你的`MyFirstMod`路径应该如下所示：
-`...\Klei\OxygenNotIncluded\mods\Dev\MyFirstMod\`
-* `MyFirstMod.dll`
-* `mod.yaml`
-* `mod_info.yaml`
+::: info 验证环境
+本页的文件格式按 Mod API 2 和本机游戏 DLL（Build 740622）重新核对。
+:::
+
+## 最小目录结构
+
+通常一个 Mod 目录包含以下文件：
+
 ```text
 MyFirstMod/
-├── mod_info.yaml           #  Mod 的元数据与版本兼容性配置
-├── mod.yaml                #  用于配置 Mod 的名称、描述等静态信息
-├── MyFirstMod.dll               #  编译后的程序集文件（逻辑代码）
-└── preview.png             #  Steam 创意工坊显示的预览图
-
+├── MyFirstMod.dll
+├── mod.yaml
+├── mod_info.yaml
+└── preview.png
 ```
-## 二、配置文件详解
-::: code-group
-```yaml [mod_info.yaml 模板]
-supportedContent: ALL       # 支持范围：VANILLA_ID, EXPANSION1_ID, 或 ALL
-minimumSupportedBuild: 512719 # 运行该 Mod 所需的最低游戏版本号
-version: "1.0.0"            # 你自己的 Mod 版本号
+
+`mod.yaml` 提供 Mod 的标准描述信息；`mod_info.yaml` 提供加载、版本和兼容性信息。资源目录（例如 `anim/`、`assets/`、`translations/`）按 Mod 功能添加。
+
+`mod.yaml` 是推荐的标准描述文件，不应简单表述为所有场景下的硬性必需文件；对 DLL Mod 来说，`mod_info.yaml` 才决定加载和兼容性判断。
+
+## 两个 YAML 文件的职责
+
+| 文件 | 用途 |
+| --- | --- |
+| `mod.yaml` | 游戏内名称、描述和稳定的 `staticID`。 |
+| `mod_info.yaml` | 最低游戏 Build、Mod 版本、DLL API 版本、DLC 限制以及归档版本选择。 |
+
+## `mod_info.yaml`
+
+DLL Mod 的现代最小格式如下：
+
+```yaml
+minimumSupportedBuild: 740622
+version: 1.0.0
+APIVersion: 2
 ```
-:::
 
+`minimumSupportedBuild` 应填写 Mod 实际验证过的游戏 Build。本教程示例使用本机验证的 `740622`；Klei 官方文档中的 `652372` 只是示例值，不是固定推荐值。
 
-::: code-group
-```yaml [mod.yaml 模板]
-title: "MyFirstMod"  # 游戏内 Mod 列表显示的名称
-description: "这是一个示例描述"  # 游戏内显示的详细功能介绍
-staticID: "AuthorName.MyMod"  # Mod 的唯一标识符（建议格式：作者名.Mod名）
+如果 Mod 没有 DLC 限制，就省略 DLC 字段。只有确实需要或禁止某个 DLC 时才添加列表：
+
+```yaml
+requiredDlcIds:
+  - EXPANSION1_ID
+
+# forbiddenDlcIds:
+#   - EXPANSION1_ID
 ```
-:::
 
+示例中的 `EXPANSION1_ID` 只是演示写法。DLC ID 会随游戏版本增加，应以当前 DLL 的 `DlcManager.RELEASED_VERSIONS` 和限制辅助 API 为准；`VANILLA_ID` 与 `ALL` 不是新 DLC 列表格式中的值。
 
+`supportedContent` 是旧版本格式。它仍可能出现在面向旧游戏分支的归档版本中，但新的根目录示例不应继续使用 `supportedContent: ALL`。
 
+## `mod.yaml`
 
+```yaml
+title: "MyFirstMod"
+description: "这是一个示例 Mod。"
+staticID: "AuthorName.MyMod"
+```
 
+`staticID` 用于稳定识别 Mod，也会影响 Harmony ID。发布后不要随意修改它。
 
-## 三、资源与可选目录 (进阶)
-当你的 Mod 不再仅仅是简单的逻辑修改，而是涉及新建筑、新美术或多语言支持时，需要建立以下目录结构：
-* **/translations/：** 用于存放多语言翻译文件（.pot 或 .po）。
-* **/anim/assets/：** 存放自定义建筑、生物或掉落物的动画资源。
-* **/assets/：** 额外素材
-* **/elements/：** 存放自定义元素的配置数据。
-* **/worldgen/：** 涉及地形生成、生物群落（Biomes）修改时的核心目录。包含 `biomes`、`features` 等子文件夹。
+`mod.yaml` 不用于声明 `version`、`requiredDlcId` 或未经游戏加载器验证的 `dependencies` 字段。Mod 使用的外部库应按照该库自己的安装和加载要求配置。
+
+## 常见资源目录
+
+- `translations/`：`.po` 翻译文件。
+- `anim/assets/`：自定义动画资源。
+- `assets/`：其他图片或资源。
+- `elements/`：自定义元素配置。
+- `worldgen/`：世界生成配置。
+
+更多发布和多版本归档规则见[多版本兼容性与发布管理](./version-compatibility)。

@@ -7,9 +7,11 @@ import SteamNews from './components/SteamNews.vue'
 import LearningTimeline from './components/LearningTimeline.vue'
 import WorkshopList from './components/WorkshopList.vue'
 import WikiChanges from './components/WikiChanges.vue'
+import Layout from './Layout.vue'
 
 export default {
   extends: DefaultTheme,
+  Layout,
   enhanceApp({ app }: any) {
       app.component('Contributors', Contributors)
       app.component('SteamNews', SteamNews)
