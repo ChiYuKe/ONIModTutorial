@@ -1,65 +1,87 @@
-# 多版本兼容性与发布管理
-
-为了确保 Mod 能够在不同版本的《缺氧》（如本体、DLC、测试版）中正常运行，你需要正确配置 `mod_info.yaml` 和 `archived_versions` 文件夹。
-
+---
+testedGameBuild: 740622
+targetFramework: netstandard2.1
+apiVersion: 2
+lastVerified: 2026-07-15
 ---
 
-## 一、核心配置文件：mod_info.yaml
-> [!IMPORTANT]
-> **官方原文链接：** [Setting up mod_info.yaml and archived_versions](https://forums.kleientertainment.com/forums/topic/158363-setting-up-mod_infoyaml-and-archived_versions/)
+# 多版本兼容性与发布管理
 
+`mod_info.yaml` 决定 Mod 是否满足当前游戏环境，并负责在根目录版本与 `archived_versions` 中选择合适的版本。
 
-每个发布到 Steam Workshop 的 Mod 根目录必须包含 `mod_info.yaml`。它决定了 Mod 的“准入资格”。
-
-::: code-group
-```yaml [mod_info.yaml 模板]
-supportedContent: ALL       # 支持范围：VANILLA_ID, EXPANSION1_ID, 或 ALL
-minimumSupportedBuild: 512719 # 运行该 Mod 所需的最低游戏版本号
-version: "1.0.0"            # 你自己的 Mod 版本号
-```
+::: info 验证环境
+本页按本机 Build 740622 以及 Klei 当前的 `minimumSupportedBuild`、DLC 列表和 `archived_versions` 规则整理。
 :::
 
-## 二、文件夹结构：archived_versions
+## `mod_info.yaml` 的现代格式
 
-当你需要同时兼容当前稳定版和之前的旧版本时，不能只靠一个 .dll。你需要使用文件夹分层。
+根目录中的 DLL Mod 至少应包含：
 
-📂 推荐目录结构
-::: details 点击查看结构树
 ```yaml
-MyMod/
-├── mod_info.yaml           # 最新版的信息（通常指向当前正式版）
-├── mod.yaml                # 最新版的基本描述（通常指向当前正式版）
-├── MyMod.dll               # 适用于当前最新正式版的代码
-└── archived_versions/      # 存档版本文件夹
-    └── 512719/             # 文件夹名 = 适用的最低游戏版本号
-        ├── mod_info.yaml   # 该版本的独立信息
-        ├── mod.yaml        # 该版本的基本描述
-        └── MyMod.dll       # 该版本的专用代码
+minimumSupportedBuild: 740622
+version: 1.0.0
+APIVersion: 2
 ```
-:::
 
-⚙ 运行逻辑说明
-* **扫描阶段：** 游戏启动时会优先扫描 `archived_versions` 文件夹。
+如果没有 DLC 限制，不要添加 `requiredDlcIds` 或 `forbiddenDlcIds`。有明确限制时使用列表：
 
-* **匹配阶段：** 它会寻找文件夹名（版本号）小于或等于当前游戏版本，且最接近当前版本的文件夹。
+```yaml
+requiredDlcIds:
+  - EXPANSION1_ID
+```
 
-* **回退阶段：** 如果没有匹配的归档文件夹，则运行根目录下的默认文件。
+`version` 只用于游戏内显示；它不是归档版本选择条件。`APIVersion: 2` 对包含 DLL 的 Mod 是必需的。
 
-## 三、兼容性开发建议
+`supportedContent` 是旧格式，U55 起已弃用。旧格式仍可为需要兼容旧游戏分支的归档保留；新的根目录格式不要写 `supportedContent: ALL`。`VANILLA_ID` 和 `ALL` 也不是新 DLC 列表的有效值。
 
-::: tip 🛡 为什么使用这种结构？
+## `archived_versions` 目录
 
-* **版本隔离（防止“炸档”）：** 当游戏大版本更新导致 API 变更时，旧版本用户会自动定向到 `archived_versions` 运行，确保插件不会因环境冲突而崩溃。
-* **双轨并行（分支维护）：** 支持同时为 **测试版 (Testing Branch)** 和 **正式版 (Live Branch)** 维护两套完全独立的 DLL 逻辑，互不干扰。
-:::
+目录名是维护者自己的标签，不需要是数字版本号：
 
-### 自动化生成事件
+```text
+MyMod/
+├── mod_info.yaml
+├── mod.yaml
+├── MyMod.dll
+└── archived_versions/
+    ├── update49_old/
+    │   ├── mod_info.yaml
+    │   ├── mod.yaml
+    │   └── MyMod.dll
+    └── update50_old/
+        ├── mod_info.yaml
+        ├── mod.yaml
+        └── MyMod.dll
+```
 
-在 Visual Studio 的项目属性中添加 **生成事件 (Post-build event)**，可实现编译后自动归档到对应文件夹：
+每个归档目录都必须有自己的 `mod_info.yaml`，并填写该目录中的 DLL 实际支持的 `minimumSupportedBuild`。
+
+游戏会读取根目录及每个归档目录的 `mod_info.yaml`，选择 `minimumSupportedBuild` 不高于当前游戏 Build 且最接近当前版本的 Mod。它不会把文件夹名当作 Build 号解析。
+
+例如，当前开发版本放在根目录，之前能在 U50 运行的 DLL 可以放在 `archived_versions/update50_old/`。目录名只是说明，不参与版本比较。
+
+## 编译后复制示例
+
+以下命令适用于 Visual Studio 的 Windows Batch 生成后事件：
 
 ```batch
-# 如果是 Release 配置，自动拷贝到 512719 归档目录
+REM 只在 Release 构建时复制到指定归档目录
 if "$(ConfigurationName)" == "Release" (
-    xcopy /Y "$(TargetDir)$(TargetFileName)" "$(ProjectDir)archived_versions\512719\"
+    if not exist "$(ProjectDir)archived_versions\update50_old" mkdir "$(ProjectDir)archived_versions\update50_old"
+    xcopy /Y /I "$(TargetDir)$(TargetFileName)" "$(ProjectDir)archived_versions\update50_old\"
+    xcopy /Y /I "$(ProjectDir)mod_info.yaml" "$(ProjectDir)archived_versions\update50_old\"
 )
 ```
+
+归档目录中的 `mod.yaml`、资源和其他 DLL 依赖也必须与对应版本一起复制。只复制 DLL 和 `mod_info.yaml` 可能导致资源或本地化文件缺失。
+
+## 发布前检查
+
+- 根目录有现代格式的 `mod_info.yaml`。
+- DLL Mod 包含 `APIVersion: 2`。
+- `minimumSupportedBuild` 是实际测试过的 Build。
+- 每个归档目录都有自己的 `mod_info.yaml`。
+- 只有确实有 DLC 限制时才填写 DLC 列表。
+- 每个版本的 DLL、资源和本地化文件来自同一次构建。
+
+官方规则详见 [Klei：Setting up mod_info.yaml and archived_versions](https://forums.kleientertainment.com/forums/topic/158363-setting-up-mod_infoyaml-and-archived_versions/)。

@@ -10,3 +10,15 @@ dist/
 *.log
 .DS_Store
 .env
+
+# 示例项目本地构建产物
+examples/**/bin/
+examples/**/obj/
+examples/**/output/
+
+# Visual Studio local state
+**/.vs/
+
+# Template project build output
+template-source/**/bin/
+template-source/**/obj/

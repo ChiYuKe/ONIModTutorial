@@ -1,3 +1,14 @@
+---
+testedGameBuild: 740622
+targetFramework: netstandard2.1
+apiVersion: 2
+lastVerified: 2026-07-15
+---
+
+::: info 验证环境
+本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+:::
+
 # 开发环境搭建
 
 写 Mod 之前，先把开发工具和游戏 DLL 引用准备好。环境配顺了，后面写补丁、查日志、反复测试都会省很多时间。

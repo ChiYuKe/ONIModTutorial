@@ -2,10 +2,18 @@
   "scripts": {
     "dev": "vitepress dev",
     "build": "vitepress build",
-    "preview": "vitepress preview"
+    "preview": "vitepress preview",
+    "lint:md": "markdownlint-cli2 \"**/*.md\" \"!node_modules/**\" \"!.vitepress/**\"",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:template": "node scripts/check-template.mjs",
+    "check": "npm run lint:md && npm run check:docs && npm run check:links && npm run check:template"
   },
   "devDependencies": {
-    "vitepress": "^1.6.4"
+    "adm-zip": "^0.6.0",
+    "markdownlint-cli2": "^0.23.0",
+    "vitepress": "^1.6.4",
+    "yaml": "^2.9.0"
   },
   "dependencies": {
     "rss-parser": "^3.13.0"

@@ -1,6 +1,17 @@
+---
+testedGameBuild: 740622
+targetFramework: netstandard2.1
+apiVersion: 2
+lastVerified: 2026-07-15
+---
+
+::: info 验证环境
+本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+:::
+
 # C# 开发基础（ONI Mod 专用）
 
-在编写《缺氧（Oxygen Not Included, ONI）》Mod 代码之前，你需要掌握一些 **C# 的核心概念**。本篇内容将**专门围绕 ONI Mod 开发中最常见、最实用的语法与结构**展开，避免泛泛而谈。
+在编写《缺氧（Oxygen Not Included, ONI）》Mod 代码之前，你需要掌握一些 **C# 的核心概念**。本篇内容将**专门围绕 ONI Mod 开发中最常见、最实用的语法与结构**展开。
 
 ---
 
@@ -11,7 +22,7 @@
 ### 开始
 
 ::: danger  建议
-如果不知道什么是 `空间命名（namespace）` `类名（Class）` `方法名（Method）` 是什么的，在这里你就可以止步了，可以花点时间快速了解一下 `C#` ，这会让你后续的开发事半功倍。
+如果还不了解 `namespace`、`class` 和 `method`，建议先花一点时间补充 C# 基础，再继续阅读本篇。
 :::
 
 * [C# 杂七杂八](./csharp-basics-reference.md)
@@ -24,7 +35,7 @@
 
 ## 二、HarmonyPatch：精准定位游戏源码
 
-在《缺氧》Mod 开发中，`[HarmonyPatch]` 属性（Attribute）就像一个**手术定位仪**。它告诉补丁框架：你需要拦截哪个“类”里的哪个“方法”。
+在《缺氧》Mod 开发中，`[HarmonyPatch]` 属性（Attribute）用于指定要补丁的类型和方法。目标方法存在重载时，还需要提供参数类型。
 
 ### 1. 核心语法：三种定位方式
 

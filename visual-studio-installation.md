@@ -1,7 +1,7 @@
 ---
 sidebar: false
 ---
-<a href="./development-environment#back-point" style="
+<a href="./development-environment" style="
   position: fixed;
   left: 20px;
   top: 100px;
@@ -52,5 +52,5 @@ sidebar: false
 确认右下角的安装位置有足够的空间（通常需要几 GB），点击 **“修改”** 或 **“安装”**。安装完成后，建议重启电脑以确保环境变量生效。
 
 ::: tip 下一步
-安装完成后，你可以回到 [开发环境搭建](./development-environment#back-point) 继续学习如何创建你的第一个 Mod 项目。
+安装完成后，你可以回到 [开发环境搭建](./development-environment) 继续学习如何创建你的第一个 Mod 项目。
 :::

@@ -1,3 +1,14 @@
+---
+testedGameBuild: 740622
+targetFramework: netstandard2.1
+apiVersion: 2
+lastVerified: 2026-07-15
+---
+
+::: info 验证环境
+本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+:::
+
 # 编写第一个 Mod：节能电解器
 
 这一章做一个很小的 Mod：把电解器的功耗从 120W 改成 1W。
@@ -48,13 +59,13 @@
 </details>
 
 ::: warning 检查游戏引用路径
-模板默认引用这个游戏目录：
+模板通过 `GameManagedDir` 属性引用游戏目录。可以在创建项目时传入本机的 `Managed` 目录，例如：
 
 ```text
-D:\Program Files (x86)\Steam\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed
+<你的游戏目录>\OxygenNotIncluded_Data\Managed
 ```
 
-如果你的《缺氧》不在这个位置，创建项目后打开 `.csproj`，修改 `GameManagedDir` 为你自己的 `Managed` 目录。
+如果使用命令行构建，可以传入 `-p:GameManagedDir="...\Managed"`；也可以在 `.csproj` 或用户级 MSBuild 属性中设置它。不要把其他机器的 Steam 安装路径写进项目。
 :::
 
 ## 三、创建项目
@@ -83,38 +94,9 @@ D:\Program Files (x86)\Steam\steamapps\common\OxygenNotIncluded\OxygenNotInclude
 想继续了解补丁写法，可以先看 [Harmony 补丁整理](./harmony-reference.md#postfix)。
 :::
 
-打开模板生成的 `Mod.cs`，把示例补丁替换成下面的代码：
+示例工程中的补丁源码位于 `examples/FirstMod/Mod.cs`，页面直接导入该文件，避免教程代码与可编译项目分叉：
 
-```csharp
-using HarmonyLib;
-using KMod;
-using UnityEngine;
-
-namespace MyFirstMod
-{
-    public sealed class Mod : UserMod2
-    {
-        public override void OnLoad(Harmony harmony)
-        {
-            base.OnLoad(harmony);
-            Debug.Log("[MyFirstMod] Loaded");
-        }
-
-        // 告诉游戏：要在 ElectrolyzerConfig 的 CreateBuildingDef 执行完后动刀
-        [HarmonyPatch(typeof(ElectrolyzerConfig), "CreateBuildingDef")]
-        private static class ElectrolyzerPatch
-        {
-            // Postfix 代表后置补丁
-            private static void Postfix(ref BuildingDef __result)
-            {
-                // 将电解器的功耗改为 1 瓦
-                __result.EnergyConsumptionWhenActive = 1f;
-                Debug.Log("电解器的功耗已被修改为 1 瓦");
-            }
-        }
-    }
-}
-```
+<<< @/examples/FirstMod/Mod.cs{csharp}
 
 ### 调试技巧
 
