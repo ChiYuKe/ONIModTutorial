@@ -13,34 +13,21 @@ permissions:
 
 jobs:
   enable:
-    if: ${{ !github.event.pull_request.draft }}
+    # 只对仓库所有者在本仓库内创建的 PR 自动合并，外部贡献仍需人工审核。
+    if: >-
+      ${{
+        !github.event.pull_request.draft &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login == github.repository_owner
+      }}
     runs-on: ubuntu-latest
 
     steps:
-      - name: Enable auto-merge after approval
+      - name: Enable auto-merge after checks pass
         uses: actions/github-script@v7
         with:
           script: |
             const pr = context.payload.pull_request;
-            const reviews = await github.paginate(github.rest.pulls.listReviews, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: pr.number
-            });
-
-            const latestStateByUser = new Map();
-            for (const review of reviews) {
-              if (review.user?.login) {
-                latestStateByUser.set(review.user.login, review.state);
-              }
-            }
-
-            const hasApproval = [...latestStateByUser.values()].includes('APPROVED');
-            if (!hasApproval) {
-              core.info('No approval found yet. Skipping auto-merge enable.');
-              return;
-            }
-
             try {
               await github.graphql(
                 `
