@@ -6,7 +6,7 @@ lastVerified: 2026-07-15
 ---
 
 ::: info 验证环境
-本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+本页内容已按 Build 740622 对应的本机 Managed DLL 和项目配置检查；尚未在游戏内完成运行验证。
 :::
 
 # 游戏源码分析工具

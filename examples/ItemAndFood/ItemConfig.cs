@@ -32,6 +32,5 @@ namespace ONITutorial.ItemAndFood
         public void OnPrefabInit(GameObject inst) { }
         public void OnSpawn(GameObject inst) { }
 
-        public string[] GetDlcIds() => DlcManager.RELEASED_VERSIONS.ToArray();
     }
 }

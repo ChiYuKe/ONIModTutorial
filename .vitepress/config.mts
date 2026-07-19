@@ -47,8 +47,8 @@ export default defineConfig({
           items: [
             { text: 'C# 基础与补丁语法', link: '/csharp-basics' },
             { text: 'Mod 结构', link: '/mod-structure' },
+            { text: '完整开发路线', link: '/mod-development-guide' },
             { text: '第一个 Mod', link: '/first-mod-tutorial' },
-            { text: 'StorageNetwork 制作案例', link: '/storage-network-tutorial' },
             { text: 'Unity 资源使用', link: '/resource-unity' }
           ]
         },
@@ -133,7 +133,7 @@ export default defineConfig({
       owner: 'ChiYuKe',
       repo: 'ONIModTutorial',
       branch: 'main',
-      maxEntries: 8
+      maxEntries: 5
     },
     search: {
       provider: 'local'

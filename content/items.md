@@ -6,7 +6,7 @@ lastVerified: 2026-07-15
 ---
 
 ::: info 验证环境
-本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+本页示例已使用 Build 740622 对应的本机 Managed DLL 完成编译检查；尚未在游戏内完成运行验证。
 :::
 
 # 新增物品与食物
@@ -33,6 +33,18 @@ ItemAndFood/
 
 示例项目复用了游戏内已有的 `squirrel_kanim` 动画，因此不需要额外提交动画资源。发布自己的实体时，应把动画和其他资源一起复制到 Mod 输出目录。
 
+## 推荐的实现顺序
+
+先做普通物品，再扩展成食物：
+
+1. 给物品确定唯一 ID 和默认文本。
+2. 用 `CreateLooseEntity()` 创建能掉落、能拾取的实体。
+3. 在调试菜单中生成它，确认动画、质量和储存标签正确。
+4. 再用 `ExtendEntityToFood()` 增加食物数据。
+5. 最后接入配方和本地化文件。
+
+物品能生成但配方找不到，通常不是实体配置的问题，而是配方中的输入、输出 Tag 没有分别匹配对应实体的 `PrefabTag`。先把两个问题分开测试。
+
 
 ## 基础物品
 
@@ -49,7 +61,9 @@ ItemAndFood/
 - `SimHashes.Creature`：实体的默认元素。很多非材料类掉落物都会先用它。
 - `GameTags.IndustrialIngredient`：决定它能被哪些储存、配方或建筑识别。
 
-`GetDlcIds()` 使用当前 DLL 提供的 `DlcManager.RELEASED_VERSIONS`，避免在教程中维护会过期的 DLC 数组。若内容只适用于特定 DLC，应按当前 DLL 中的限制接口或构造函数声明限制。
+示例不声明 DLC 限制，因此不实现 `GetDlcIds()`。如果内容只适用于特定 DLC，应使用当前 DLL 的 `IHasDlcRestrictions` 接口声明 `GetRequiredDlcIds()` 或 `GetForbiddenDlcIds()`。
+
+示例里的 `ItemConfig` 和 `FoodConfig` 是两个独立的 `IEntityConfig`。修改其中一个时，不要忘记同步 `STRINGS.cs` 和 `.csproj` 的 `<Compile Include>`。
 
 ## 自定义组件
 
@@ -89,6 +103,5 @@ Mod 入口和统一的本地化初始化流程见 `examples/ItemAndFood/Mod.cs` 
 - `.csproj` 里有没有把新增 `.cs` 文件加进 `<Compile Include="..." />`。
 - `ID` 有没有和别的实体重复。
 - 动画文件名和动画状态名是不是存在。
-- `ModEffects.RegisterAll(__instance)` 有没有在 `Db.Initialize` 后执行。
 
 能生成食物以后，让复制人吃掉它，再看复制人属性面板里有没有“吃得很开心”这个效果。
