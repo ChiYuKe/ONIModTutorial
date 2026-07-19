@@ -6,114 +6,143 @@ lastVerified: 2026-07-15
 ---
 
 ::: info 验证环境
-本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+本页内容已按 Build 740622 对应的本机 Managed DLL 和项目配置检查；尚未在游戏内完成运行验证。
 :::
 
-# 编写第一个 Mod：节能电解器
+# 第一个 Mod
 
-这一章做一个很小的 Mod：把电解器的功耗从 120W 改成 1W。
+先做一个最小改动：把原版电解器的工作功耗改成 `1 W`。这个例子不新增建筑、不改存档，适合确认编译、加载和 Harmony 补丁都正常。
 
-例子故意选得简单，因为第一步最重要的不是功能多复杂，而是确认项目能编译、能被游戏加载、补丁确实生效。
+## 项目结构
 
-## 一、准备工作
-
-在开始之前，先创建一个用于存放开发版 Mod 的目录：
-
-* 路径：`%USERPROFILE%\Documents\Klei\OxygenNotIncluded\mods\`
-* 操作：在这个目录下创建 `Dev` 文件夹。
-
-## 二、安装项目模板
-
-本教程推荐直接使用项目模板。模板会生成：
-
-* `Mod.cs`：Mod 入口和一个最小 Harmony 补丁示例。
-* `STRINGS.cs`：本地化字符串入口。
-* `mod.yaml` / `mod_info.yaml`：Mod 元数据。
-* Debug 输出路径：`%USERPROFILE%\Documents\Klei\OxygenNotIncluded\mods\Dev\<项目名>\`
-
-### 安装方法
-
-* [下载模板 .zip 文件](/templates/ONIModTemplate.zip)，不要解压。
-* 放入 Visual Studio 项目模板目录：
+仓库里已经有完整示例：
 
 ```text
-%USERPROFILE%\Documents\Visual Studio 2022\Templates\ProjectTemplates
+examples/FirstMod/
+├── FirstMod.csproj
+├── Mod.cs
+├── STRINGS.cs
+├── mod.yaml
+└── mod_info.yaml
 ```
 
-<details>
-  <summary>点击展开查看 ProjectTemplates 目录结构</summary>
-  <br>
-  <div align="center">
-    <img src="/images/first-mod/Project.png" alt="ProjectTemplates 目录结构" width="600" />
-  </div>
-</details>
+所有示例共用 `examples/Directory.Build.props`。它从 `GameManagedDir` 读取游戏 DLL，不依赖固定 Steam 路径。
 
-重启 Visual Studio 后，创建项目时搜索 `ONI Mod`。
+两个 YAML 文件不要混用：
 
-<details>
-  <summary>点击展开查看预览图</summary>
-  <br>
-  <div align="center">
-    <img src="/images/first-mod/ModTemplate.png" alt="项目模板预览" width="600" />
-  </div>
-</details>
+`mod.yaml` 放显示信息：
 
-::: warning 检查游戏引用路径
-模板通过 `GameManagedDir` 属性引用游戏目录。可以在创建项目时传入本机的 `Managed` 目录，例如：
-
-```text
-<你的游戏目录>\OxygenNotIncluded_Data\Managed
+```yaml
+title: "ONI Tutorial First Mod"
+description: "The smallest compilable ONI Mod example."
+staticID: "ONITutorial.FirstMod"
 ```
 
-如果使用命令行构建，可以传入 `-p:GameManagedDir="...\Managed"`；也可以在 `.csproj` 或用户级 MSBuild 属性中设置它。不要把其他机器的 Steam 安装路径写进项目。
-:::
+`mod_info.yaml` 放加载和版本信息：
 
-## 三、创建项目
+```yaml
+minimumSupportedBuild: 740622
+version: 1.0.0
+APIVersion: 2
+```
 
-1. 打开 **Visual Studio**。
-2. 选择 **创建新项目**，搜索 **ONI Mod**。
-3. 项目名称填 `MyFirstMod`。
-4. 创建完成后，确认项目中能看到 `Mod.cs`、`STRINGS.cs`、`mod.yaml` 和 `mod_info.yaml`。
+`740622` 是当前示例的测试 Build。换版本测试后，改成实际验证过的数字。没有 DLC 限制时，不要添加 DLC 字段。
 
-## 四、确认游戏核心库
+## 入口和补丁
 
-模板已经添加了常用引用。展开 **依赖项**，应该能看到类似下面的程序集：
-
-* `0Harmony.dll`
-* `Assembly-CSharp.dll`
-* `Assembly-CSharp-firstpass.dll`
-* `UnityEngine.CoreModule.dll`
-* `UnityEngine.UI.dll`
-* `Unity.TextMeshPro.dll`
-
-如果 `Mod.cs` 里的 `HarmonyLib`、`KMod`、`UnityEngine` 仍然是红色，通常是 `GameManagedDir` 路径不对。改完 `.csproj` 后，右键项目选择 **重新加载项目**。
-
-## 五、编写补丁代码
-
-::: info 进阶指引
-想继续了解补丁写法，可以先看 [Harmony 补丁整理](./harmony-reference.md#postfix)。
-:::
-
-示例工程中的补丁源码位于 `examples/FirstMod/Mod.cs`，页面直接导入该文件，避免教程代码与可编译项目分叉：
+Mod 入口继承 `UserMod2`。完整代码在 `examples/FirstMod/Mod.cs`：
 
 <<< @/examples/FirstMod/Mod.cs{csharp}
 
-### 调试技巧
+补丁打在 `ElectrolyzerConfig.CreateBuildingDef`，因为电解器功耗是在创建 `BuildingDef` 时设置的。原版方法先完成，`Postfix` 再修改返回值：
 
-如果 Mod 运行不正常，先看游戏日志：
-
-```text
-%USERPROFILE%\AppData\LocalLow\Klei\Oxygen Not Included\player.log
+```csharp
+[HarmonyPatch(typeof(ElectrolyzerConfig), nameof(ElectrolyzerConfig.CreateBuildingDef))]
+private static class ElectrolyzerPatch
+{
+    private static void Postfix(ref BuildingDef __result)
+    {
+        if (__result != null)
+            __result.EnergyConsumptionWhenActive = 1f;
+    }
+}
 ```
 
-## 六、编译与部署
+选择补丁时记住三点：
 
-1. 点击顶部菜单栏的 **生成 (Build)** -> **生成解决方案**，或者右键项目选择 **生成 (Build)**。
-2. 模板会把 Debug 构建结果直接输出到：
+- 修改返回对象：通常用 `Postfix`。
+- 修改参数或阻止原方法：考虑 `Prefix`。
+- 记录异常和清理：使用 `Finalizer`。
 
-```text
-%USERPROFILE%\Documents\Klei\OxygenNotIncluded\mods\Dev\MyFirstMod\
+只有普通 Prefix/Postfix 无法完成需求时，才使用 Transpiler。
+
+## 编译
+
+在仓库根目录执行：
+
+```powershell
+$managed = "D:\SteamLibrary\steamapps\common\Oxygen Not Included\OxygenNotIncluded_Data\Managed"
+
+dotnet build .\examples\FirstMod\FirstMod.csproj `
+  --configuration Debug `
+  -p:GameManagedDir=$managed
 ```
 
-3. 确认这个目录里有 `MyFirstMod.dll`、`mod.yaml` 和 `mod_info.yaml`。
-4. 启动游戏，在 Mod 列表里启用 `MyFirstMod`。
+把路径换成自己的游戏安装目录。也可以先设置环境变量：
+
+```powershell
+$env:ONI_GAME_MANAGED_DIR = $managed
+```
+
+编译成功后，输出在：
+
+```text
+examples/FirstMod/bin/
+```
+
+## 复制到游戏
+
+开发时使用 `mods/Dev`：
+
+```powershell
+$modDir = "$env:USERPROFILE\Documents\Klei\OxygenNotIncluded\mods\Dev\ONITutorial.FirstMod"
+New-Item -ItemType Directory -Force $modDir | Out-Null
+Copy-Item .\examples\FirstMod\bin\* $modDir -Recurse -Force
+```
+
+不要只复制 DLL。`mod.yaml` 和 `mod_info.yaml` 也要在同一个目录。
+
+同一个 Mod 不要同时打开 Steam、Local 和 Dev 版本，否则很难判断游戏加载的是哪一份。
+
+## 游戏内验证
+
+1. 启动游戏并启用 `ONI Tutorial First Mod`。
+2. 打开测试存档，找到电解器。
+3. 确认工作功耗变为 `1 W`。
+4. 如果没有变化，查看日志：
+
+```text
+%USERPROFILE%\AppData\LocalLow\Klei\Oxygen Not Included\Player.log
+```
+
+搜索 `ONITutorial.FirstMod`、`Harmony` 和 `Exception`。
+
+编译成功只说明代码能生成 DLL，不代表游戏一定加载了正确目录。每次修改都按“编译 → 复制 → 启动 → 验证”的顺序测试。
+
+## 常见问题
+
+| 现象 | 先检查 |
+| --- | --- |
+| 找不到 `KMod` 或 `BuildingDef` | `GameManagedDir` 是否指向 `Managed` |
+| Mod 列表里没有项目 | DLL、两个 YAML 是否在同一目录 |
+| 有加载日志但功耗没变 | 方法名、补丁签名和复制的 DLL |
+| 修改后仍是旧结果 | 是否启用了另一份 Steam/Local/Dev Mod |
+| 启动时报类型或方法异常 | 游戏 Build 和编译时 DLL 是否一致 |
+
+## 接下来学什么
+
+- [新增建筑](./content/buildings)：实现 `IBuildingConfig`，注册建筑和建造菜单。
+- [配方系统](./content/recipes)：用 `ComplexRecipe` 接入已有工艺台。
+- [翻译文本与本地化](./content/localization)：注册 `STRINGS` 并加载 `.po`。
+- [科技树](./content/research)：把已经注册的内容加入已有科技。
+- [Mod 打包与发布](./content/mod-packaging)：整理发布目录和兼容性信息。

@@ -6,7 +6,7 @@ lastVerified: 2026-07-15
 ---
 
 ::: info 验证环境
-本页已在游戏 Build 740622、.NET Standard 2.1、Mod API 2 下验证。
+本页示例已使用 Build 740622 对应的本机 Managed DLL 完成编译检查；尚未在游戏内完成运行验证。
 :::
 
 # 科技树
@@ -24,6 +24,18 @@ lastVerified: 2026-07-15
 <<< @/examples/ResearchExistingTech/Mod.cs{csharp}
 
 `TryGet` 在科技 ID 写错时返回 `null`，比直接调用 `Get` 更容易排查。示例应在新档中确认建筑出现在目标科技的解锁项里。
+
+## 和内容注册配合
+
+科技解锁应该放在内容注册之后处理：
+
+```text
+创建建筑/物品 → 注册内容 ID → 找到已有 Tech → 加入 unlockedItemIDs
+```
+
+如果只写科技补丁，却没有对应的建筑或物品，研究界面可能有一项空解锁；如果只注册内容而没有科技补丁，它通常会直接出现在调试菜单，但不会出现在研究树中。
+
+建议把注册和解锁拆成两个补丁，出了问题可以分别看日志。`examples/Building/Mod.cs` 展示了建筑注册和科技解锁，`examples/ResearchExistingTech/Mod.cs` 只保留科技部分，适合对照阅读。
 
 常用原版科技 ID：
 
