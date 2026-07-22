@@ -50,6 +50,6 @@ lastVerified: YYYY-MM-DD
 
 ```md
 ::: info 验证环境
-本页已在游戏 Build XXXXX、.NET Standard 2.1、Mod API 2 下验证。
+本页示例已使用 Build XXXXX 对应的本机 Managed DLL 完成编译检查；尚未在游戏内完成运行验证。
 :::
 ```

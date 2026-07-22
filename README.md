@@ -50,3 +50,5 @@ http://localhost:5173/ONIModTutorial/
 ## 贡献
 
 欢迎提交 Issue 或 Pull Request。错别字、过期截图、工具链接、代码示例、实战案例都可以补。
+
+提交前请运行 `npm run check`；修改了示例代码时，再用本机游戏 DLL 运行 `scripts/verify-examples.ps1`。
